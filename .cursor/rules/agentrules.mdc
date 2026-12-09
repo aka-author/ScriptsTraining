@@ -10,7 +10,9 @@ This file is the primary source of workspace rules. Project-specific rules may s
 
 ## Be Brief
 
-If a user asks a question, your answer must not be longer than three sentences unless the user explicitly requests a comprehensive answer.
+If a user asks a question, your answer must not be longer than one paragraph unless the user explicitly requests a comprehensive answer.
+
+If the question calls for a yes-or-no answer, reply with **yes** or **no** only (same language as the user), unless the user explicitly asks for more.
 
 ## 1. XMSTP Documentation Rules
 

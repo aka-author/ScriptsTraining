@@ -73,7 +73,7 @@ def build_abbrev_pattern():
     # В этом регулярном выражении есть три группы. Они обозначены 
     # круглыми скобками. За сокращение отвечает вторая группа.
 
-    abbrev_pattern = r"(^|\s)([A-ZА-Я][A-ZА-Я]+(\s[A-ZА-Я][A-ZА-Я]+)*)"
+    abbrev_pattern = r"(^|[\s\*\(\[])([A-ZА-Я][A-ZА-Я]+(\s[A-ZА-Я][A-ZА-Я]+)*)"
  
     return abbrev_pattern
 
@@ -82,11 +82,10 @@ def extract_abbrev_from_match(match):
 
     # match -- это очередное найденное вхождение сокращения в текст.
     # Только оно придет не одно, а в контексте регулярного выражения.
-    # Поскольку у нас в регулярном выражении три группы, среди 
-    # которых за сокращение отвечает вторая, мы берем из кортежа
-    # элемент с индексом 1. 
+    # За сокращение отвечает вторая захватывающая группа — match[2]
+    # (match[0] — всё совпадение, match[1] — префикс перед сокращением).
 
-    abbrev = match[1]
+    abbrev = match[2]
 
     return abbrev
 
@@ -97,7 +96,7 @@ def extract_abbrevs(document_text):
 
     abbrev_pattern = build_abbrev_pattern()
 
-    matches = re.findall(abbrev_pattern, document_text)
+    matches = re.finditer(abbrev_pattern, document_text)
 
     # Настоящий питонист будет на этот цикл фыркать и говорить, 
     # что эту задачу можно решить намного более коротким кодом.
