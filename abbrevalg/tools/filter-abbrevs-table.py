@@ -125,15 +125,15 @@ def save_table(output_path, header_lines, data_lines):
     file.close()
 
 
-abbrevListPath = read_abbrev_list_path()
-tablePath = read_table_path()
-outputPath = build_output_path(abbrevListPath)
+abbrev_list_path = read_abbrev_list_path()
+table_path = read_table_path()
+output_path = build_output_path(abbrev_list_path)
 
-allowedAbbrevs = load_allowed_abbrevs(abbrevListPath)
-tableLines = load_lines(tablePath)
+allowed_abbrevs = load_allowed_abbrevs(abbrev_list_path)
+table_lines = load_lines(table_path)
 
-headerLines = extract_header_lines(tableLines)
-dataLines = extract_data_lines(tableLines, headerLines)
-filteredLines = filter_data_lines(dataLines, allowedAbbrevs)
+header_lines = extract_header_lines(table_lines)
+data_lines = extract_data_lines(table_lines, header_lines)
+filtered_lines = filter_data_lines(data_lines, allowed_abbrevs)
 
-save_table(outputPath, headerLines, filteredLines)
+save_table(output_path, header_lines, filtered_lines)
