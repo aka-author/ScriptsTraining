@@ -14,11 +14,18 @@ alwaysApply: false
 * **Minimize the toolset:** `open` / `read` / `write` / `close`, `sys.argv`, `for`, `if`; add `re` or `os` only when the task needs them. Avoid `pathlib`, `with`, `dict.fromkeys`, list comprehensions, `if __name__`, type hints, and advanced regex (`(?:…)`, `(?P<…>)`) unless the user explicitly asks.
 * **Callee before caller:** helpers first; main flow stays a short block at the bottom (read path → load → process → save).
 
+## Function names must be verbs
+
+* Every **function name must start with a verb** (English imperative): `load_…`, `read_…`, `save_…`, `extract_…`, `filter_…`, `build_…`, `should_…` (for yes/no checks).
+* **Do not** use noun-only or `get_…` / `…_from_…` without a leading verb (`abbrev_from_table_row`, `get_document_path`, `output_path_for_table`).
+* The main script block at the bottom is not a function; it uses verbs only in **calls** to those functions.
+
 ## What “explicit” means
 
 * **Name intermediate results** (`pattern = …`, `matches = …`, `lines = …`) — no deep nesting in one line.
-* **One job per function** with a plain name (`get_document_path`, `load_document`, `save_result`, …).
+* **One job per function** with a verb name (see above).
 * **Hide fiddly details once:** e.g. `extract_thing_from_match(match)` instead of repeating `match[1]` in the loop.
+* **`return` a variable only:** assign the value to a named variable, then `return` that name — never `return <expression>` (not `return sys.argv[1]`, `return text`, `return match[1]`, …).
 
 ## Outputs and edits
 
@@ -36,4 +43,5 @@ Rules for the abbrev exercise only (other scripts use their own domain logic, sa
 
 * Find tokens in text; no seed glossary or markdown-table parsing unless that task says so.
 * Pattern intent: start after `(^|\s)`; words `[A-ZА-Я][A-ZА-Я]+`; optional `(\s[A-ZА-Я][A-ZА-Я]+)*` for `ЦК КПСС`.
-* Output: `input.md` → `input.md.abbrevs.txt`.
+* Extract output: `input.md` → `input.md.abbrevs.txt`.
+* Filtered table output: from list `doc.md.abbrevs.txt` → `doc.md.abbrevs.md` (inherit document name from the list file; table `.md` is only the source to filter).
