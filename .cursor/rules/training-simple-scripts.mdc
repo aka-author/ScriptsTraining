@@ -1,0 +1,39 @@
+---
+description: Simple, explicit scripts for this training sample tree
+globs: abbrevalg/**
+alwaysApply: false
+---
+
+# Simple and explicit training scripts
+
+**Scope:** Every script we write under `abbrevalg/` (tools, helpers, future samples)—not only abbreviation extractors. The same style applies to each new program unless the user opts out in that task.
+
+## What “simple” means
+
+* **Simple is not short.** Prefer extra lines trainees already know over a shorter line that needs new concepts.
+* **Minimize the toolset:** `open` / `read` / `write` / `close`, `sys.argv`, `for`, `if`; add `re` or `os` only when the task needs them. Avoid `pathlib`, `with`, `dict.fromkeys`, list comprehensions, `if __name__`, type hints, and advanced regex (`(?:…)`, `(?P<…>)`) unless the user explicitly asks.
+* **Callee before caller:** helpers first; main flow stays a short block at the bottom (read path → load → process → save).
+
+## What “explicit” means
+
+* **Name intermediate results** (`pattern = …`, `matches = …`, `lines = …`) — no deep nesting in one line.
+* **One job per function** with a plain name (`get_document_path`, `load_document`, `save_result`, …).
+* **Hide fiddly details once:** e.g. `extract_thing_from_match(match)` instead of repeating `match[1]` in the loop.
+
+## Outputs and edits
+
+* **Derived outputs:** append a suffix to the input path (`report.md` → `report.md.out.txt`); do not use `splitext` to rewrite the basename unless asked.
+* **Preserve blank lines** the author used inside functions; do not collapse spacing when patching.
+* **No extra guards, validation, or cleanup** the user did not request.
+
+## Questions vs changes
+
+* Answer **why** without editing unless the user also authorizes a change (**Mutabor** in this workspace).
+
+## Example domain: abbreviation finder
+
+Rules for the abbrev exercise only (other scripts use their own domain logic, same *simple / explicit* shape):
+
+* Find tokens in text; no seed glossary or markdown-table parsing unless that task says so.
+* Pattern intent: start after `(^|\s)`; words `[A-ZА-Я][A-ZА-Я]+`; optional `(\s[A-ZА-Я][A-ZА-Я]+)*` for `ЦК КПСС`.
+* Output: `input.md` → `input.md.abbrevs.txt`.

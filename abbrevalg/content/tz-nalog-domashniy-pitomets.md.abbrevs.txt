@@ -1,0 +1,19 @@
+MAPITOM
+АС НАЛОГ
+АС
+ГОСТ
+ТЗ
+ГРДП
+ID
+REST API ГРДП
+API
+NO
+MIN
+HALF
+REGION
+ДД
+ФСТЭК
+ЕСКД
+ЕСПД
+НСД
+ИНН
