@@ -14,6 +14,39 @@ If a user asks a question, your answer must not be longer than one paragraph unl
 
 If the question calls for a yes-or-no answer, reply with **yes** or **no** only (same language as the user), unless the user explicitly asks for more.
 
+## Only what was said
+
+Do **only** what the current user message explicitly says. **Never** add anything else.
+
+The following are forbidden unless the same message explicitly requests them:
+
+* Editing a file, rule, script, or folder the message did not name
+* Updating workspace rules, project rules, README, changelog, or protocol documents
+* “While you are here” fixes, cleanup, consistency, or improvements
+* Extra guards, normalization, or boilerplate the message did not ask for
+
+A message that names one target authorizes that target only—not a second file “for completeness” or “so the agent behaves better next time.”
+
+## Project root first (absolute, mandatory)
+
+This rule is **absolute**. It overrides generic shell templates, agent habits, and “helpful” extras when a script addresses files inside a fixed sample tree (for example `01-publish-doc/tools/publish.bat` and its paired `publish.sh`).
+
+1. **First** set **one** variable for the **absolute** project root — `my_root` (the parent folder of `tools/`, where the sample's `content/` and `out/` live).
+2. **Then** build **every** other project path **only** from `my_root` (`content`, `src_document`, `out`, …). Those paths must be absolute because `my_root` is absolute.
+3. Use those variables in commands (`"%out%\…"`, `"$out/…"`) — the same names, not alternates.
+
+**Forbidden:**
+
+* A second parallel root (`SCRIPT_DIR`, `PROJECT_ROOT`, `tools_dir`, …) when `my_root` already plays that role
+* Extra path variables for the same directory (`plantuml_out`, `out_abs`, …)
+* Per-tool normalization (`readlink`, `realpath`, a separate `pwd` step) **instead of** absolute `my_root` at the start
+* Relative `..` paths passed to tools when the script already prescribes an absolute root
+* Any other path boilerplate the user message or the script's own comments did not prescribe
+
+**Windows (`publish.bat` technique):** `set my_root=%~dp0..`, then `set content=%my_root%\content`, `set out=%my_root%\out`, and so on — plain `set`, no quoted assignment form (see §8.5).
+
+**Bash (`publish.sh` technique):** same order and meaning as the paired `.bat` and its comments — absolute `my_root` first, then paths under it; no extra variables beyond what the `.bat` has.
+
 ## 1. XMSTP Documentation Rules
 
 ### 1.1. Applicable Standard
@@ -784,7 +817,9 @@ Launchers and wrappers must stay minimal: call the implementation with the neede
 
 Keep `.bat` launchers short. Prefer the simplest form that works.
 
-Use `%~dp0` for files next to the bat. Use an absolute path for Python or another external tool. Quote paths.
+Use `%~dp0` for files next to the bat. Use an absolute path for Python or another external tool. Quote paths when they are arguments to a command.
+
+Do not use quoted assignment form `set "name=value"` in `.bat` files — not for paths, not for tools, not “to be safe”. That form is cursed here: forbidden, unwelcome, and wrong for this workspace. Assign with plain `set name=value`. Keep double quotes only around expanded paths at invocation time (`"%var%"`), not around the whole `set` line.
 
 Example:
 
@@ -800,6 +835,10 @@ Do not use `for %%I in (...) do set ...=%%~fI` to normalize paths.
 Do not add `if not exist` checks or similar guard blocks unless the user explicitly asked for them.
 
 Do not use these approaches:
+
+```bat
+set "my_tool=c:\Program Files\Tool\tool.exe"
+```
 
 ```bat
 python script.py

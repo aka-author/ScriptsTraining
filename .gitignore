@@ -1,0 +1,42 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.Python
+*.egg-info/
+.eggs/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Project scratch (workspace convention)
+tmp/
+
+# Pipeline outputs (extract / filter)
+*.abbrevs.txt
+*.abbrevs.md
+
+# Secrets and local env
+.env
+.env.*
+!.env.example
+
+# OS
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Editor local state (keep shared .cursor rules in git)
+.vscode/
+.idea/
+*.swp
+*~
