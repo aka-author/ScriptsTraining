@@ -1,9 +1,9 @@
 # Сборка документации: Pandoc, Java, PlantUML, Make, Ant, TeX, libxml2, librsvg.
 # См. C:\autodocs\samples-2026-06\tools-used.txt
 #
-# Сборка (контекст — C:\autodocs, в образ попадает только samples-2026-12):
+# Сборка (контекст — C:\autodocs):
 #   docker build -f samples-2026-12-dev/docker/Dockerfile -t autodocs-build:latest C:\autodocs
-# Пример внутри образа: /work/samples-2026-12/01-publish-doc (без -v с хоста).
+# Пример: make -C /work/samples-2026-12-dev/05-DOCX-XSLT/tools/make all
 
 FROM ubuntu:24.04
 
@@ -34,6 +34,8 @@ RUN apt-get update \
         mc \
         micro \
         python3 \
+        zip \
+        unzip \
     && rm -rf /var/lib/apt/lists/*
 
 RUN mkdir -p /opt/plantuml \
@@ -46,9 +48,14 @@ RUN printf '%s\n' \
         > /usr/local/bin/plantuml \
     && chmod +x /usr/local/bin/plantuml
 
-COPY samples-2026-12 /work/samples-2026-12
+RUN mkdir -p /opt/saxon \
+    && curl -fsSL -o /opt/saxon/saxon9.jar \
+        "https://downloads.sourceforge.net/project/saxon/Saxon-HE/9.9/SaxonHE9-9-1-8J.jar"
 
-WORKDIR /work/samples-2026-12
+COPY samples-2026-12 /work/samples-2026-12
+COPY samples-2026-12-dev /work/samples-2026-12-dev
+
+WORKDIR /work
 
 RUN java -version \
     && pandoc --version | head -n 1 \
@@ -61,4 +68,8 @@ RUN java -version \
     && mc --version | head -n 1 \
     && micro -version \
     && python3 --version \
-    && test -d /work/samples-2026-12/01-publish-doc/content
+    && unzip -v | head -n 1 \
+    && zip -v | head -n 1 \
+    && test -f /opt/saxon/saxon9.jar \
+    && test -d /work/samples-2026-12/01-publish-doc/content \
+    && test -d /work/samples-2026-12-dev/05-DOCX-XSLT/tools/make

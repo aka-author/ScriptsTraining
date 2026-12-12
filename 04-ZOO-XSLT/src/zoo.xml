@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<zoo title="Зоопарк имени Ричарда Докинза" lang="ru">
+    <cage id="c1" zone="Хищники" habitat="скалы и тень">
+        <animal id="a1" species="Лев" name="Симба" birthdate="2018-05-12">
+            <bio>Смелый и гордый лев, любит наблюдать за посетителями с высоты своей скалы.</bio>
+            <friends>
+                <friend ref="a2"/>
+                <friend ref="a5"/>
+            </friends>
+        </animal>
+        <animal id="a2" species="Тигр" name="Ари" birthdate="2019-11-02">
+            <bio>Тигр-одиночка с яркой рыжей шерстью, обожает прятаться в тени.</bio>
+            <friends>
+                <friend ref="a1"/>
+                <friend ref="a16"/>
+            </friends>
+        </animal>
+    </cage>
+
+    <cage id="c2" zone="Саванна" habitat="открытое пространство">
+        <animal id="a3" species="Слон" name="Милка" birthdate="2014-08-20">
+            <bio>Добродушная слониха, любящая купаться в водоеме и играть со своими друзьями.</bio>
+            <friends>
+                <friend ref="a4"/>
+                <friend ref="a13"/>
+            </friends>
+        </animal>
+        <animal id="a4" species="Жираф" name="Гоша" birthdate="2020-03-15">
+            <bio>Высокий жираф, обожает поедать листья с верхних веток.</bio>
+            <friends>
+                <friend ref="a3"/>
+                <friend ref="a15"/>
+            </friends>
+        </animal>
+    </cage>
+
+    <cage id="c3" zone="Бамбуковый сад" habitat="деревья и качели">
+        <animal id="a5" species="Обезьяна" name="Бим" birthdate="2021-06-30">
+            <bio>Проворная мартышка, часто наблюдает за посетителями из своих качелей.</bio>
+            <friends>
+                <friend ref="a1"/>
+                <friend ref="a6"/>
+            </friends>
+        </animal>
+        <animal id="a6" species="Панда" name="Лу" birthdate="2017-12-08">
+            <bio>Милая панда, любит есть бамбук и лениво лежать на мягкой траве.</bio>
+            <friends>
+                <friend ref="a5"/>
+                <friend ref="a8"/>
+            </friends>
+        </animal>
+    </cage>
+
+    <cage id="c4" zone="Австралия" habitat="эвкалипты и простор">
+        <animal id="a7" species="Кенгуру" name="Рокки" birthdate="2022-01-11">
+            <bio>Активный кенгуру, с удовольствием скачет по всему вольеру.</bio>
+            <friends>
+                <friend ref="a8"/>
+                <friend ref="a20"/>
+            </friends>
+        </animal>
+        <animal id="a8" species="Коала" name="Мия" birthdate="2019-09-23">
+            <bio>Спокойная коала, большую часть дня проводит на эвкалиптовом дереве.</bio>
+            <friends>
+                <friend ref="a7"/>
+                <friend ref="a6"/>
+            </friends>
+        </animal>
+    </cage>
+
+    <cage id="c5" zone="Лес" habitat="норки и деревья">
+        <animal id="a9" species="Волк" name="Грей" birthdate="2016-02-27">
+            <bio>Серый волк-альфа, охраняет свою территорию и внимательно следит за стаей.</bio>
+            <friends>
+                <friend ref="a10"/>
+                <friend ref="a12"/>
+            </friends>
+        </animal>
+        <animal id="a10" species="Лиса" name="Рыжик" birthdate="2020-07-19">
+            <bio>Хитрая лиса с пушистым хвостом, любит исследовать каждый уголок вольера.</bio>
+            <friends>
+                <friend ref="a9"/>
+                <friend ref="a5"/>
+            </friends>
+        </animal>
+    </cage>
+
+    <cage id="c6" zone="Пруд" habitat="берег и вода">
+        <animal id="a11" species="Медведь" name="Тим" birthdate="2015-04-10">
+            <bio>Большой бурый медведь, любит рыбачить и отдыхать на берегу своего пруда.</bio>
+            <friends>
+                <friend ref="a12"/>
+                <friend ref="a14"/>
+            </friends>
+        </animal>
+        <animal id="a12" species="Журавль" name="Белка" birthdate="2021-10-05">
+            <bio>Элегантный журавль, часто марширует по своему пространству и зовет товарищей.</bio>
+            <friends>
+                <friend ref="a11"/>
+                <friend ref="a9"/>
+            </friends>
+        </animal>
+    </cage>
+
+    <cage id="c7" zone="Лагуна" habitat="мелкая вода">
+        <animal id="a13" species="Пеликан" name="Петр" birthdate="2018-06-18">
+            <bio>Большой пеликан с заметным клювом, прекрасно плавает и ловит рыбу.</bio>
+            <friends>
+                <friend ref="a14"/>
+                <friend ref="a3"/>
+            </friends>
+        </animal>
+        <animal id="a14" species="Фламинго" name="Флора" birthdate="2022-04-22">
+            <bio>Ярко-розовая фламинго, часто стоит на одной ноге в своей лагуне.</bio>
+            <friends>
+                <friend ref="a13"/>
+                <friend ref="a11"/>
+            </friends>
+        </animal>
+    </cage>
+
+    <cage id="c8" zone="Саванна" habitat="открытое пространство">
+        <animal id="a15" species="Зебра" name="Страйп" birthdate="2019-03-09">
+            <bio>Черно-белая зебра, любит бегать по открытому пространству и играть с сородичами.</bio>
+            <friends>
+                <friend ref="a16"/>
+                <friend ref="a4"/>
+            </friends>
+        </animal>
+        <animal id="a16" species="Гепард" name="Ветер" birthdate="2020-11-14">
+            <bio>Быстрый гепард, часто тренируется на коротких дистанциях.</bio>
+            <friends>
+                <friend ref="a15"/>
+                <friend ref="a2"/>
+            </friends>
+        </animal>
+    </cage>
+
+    <cage id="c9" zone="Рептилии" habitat="вода и заросли">
+        <animal id="a17" species="Питон" name="Саша" birthdate="2015-01-28">
+            <bio>Крупный питон, предпочитает отдыхать среди веток и скрываться в зарослях.</bio>
+            <friends>
+                <friend ref="a18"/>
+                <friend ref="a10"/>
+            </friends>
+        </animal>
+        <animal id="a18" species="Крокодил" name="Гена" birthdate="2013-07-03">
+            <bio>Мощный крокодил, редко выходит на берег и внимательно следит за водой.</bio>
+            <friends>
+                <friend ref="a17"/>
+                <friend ref="a11"/>
+            </friends>
+        </animal>
+    </cage>
+
+    <cage id="c10" zone="Холодный вольер" habitat="лед и грязевой участок">
+        <animal id="a19" species="Пингвин" name="Пушок" birthdate="2021-12-12">
+            <bio>Веселый пингвин, любит скользить по льду и тусоваться с друзьями.</bio>
+            <friends>
+                <friend ref="a20"/>
+                <friend ref="a14"/>
+            </friends>
+        </animal>
+        <animal id="a20" species="Носорог" name="Рокки" birthdate="2016-09-01">
+            <bio>Сильный носорог с толстой кожей, защищает свою землю и любит копаться в грязи.</bio>
+            <friends>
+                <friend ref="a19"/>
+                <friend ref="a7"/>
+            </friends>
+        </animal>
+    </cage>
+</zoo>

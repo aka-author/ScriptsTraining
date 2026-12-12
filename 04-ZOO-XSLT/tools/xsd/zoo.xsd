@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+    
+    <!-- Ссылка на другое животное по его идентификатору -->
+    <xs:complexType name="FriendType">
+        <xs:attribute name="ref" type="xs:IDREF" use="required"/>
+    </xs:complexType>
+    
+    <!-- Список друзей животного -->
+    <xs:complexType name="FriendsType">
+        <xs:sequence>
+            <xs:element name="friend" type="FriendType" maxOccurs="unbounded"/>
+        </xs:sequence>
+    </xs:complexType>
+    
+    <!-- Животное -->
+    <xs:complexType name="AnimalType">
+        <xs:sequence>
+            <xs:element name="bio" type="xs:string"/>
+            <xs:element name="friends" type="FriendsType"/>
+        </xs:sequence>
+        
+        <xs:attribute name="id" type="xs:ID" use="required"/>
+        <xs:attribute name="species" type="xs:string" use="required"/>
+        <xs:attribute name="name" type="xs:string" use="required"/>
+        <xs:attribute name="birthdate" type="xs:date" use="required"/>
+    </xs:complexType>
+    
+    <!-- Вольер -->
+    <xs:complexType name="CageType">
+        <xs:sequence>
+            <xs:element name="animal" type="AnimalType" maxOccurs="unbounded"/>
+        </xs:sequence>
+        
+        <xs:attribute name="id" type="xs:ID" use="required"/>
+        <xs:attribute name="zone" type="xs:string" use="required"/>
+        <xs:attribute name="habitat" type="xs:string" use="required"/>
+    </xs:complexType>
+    
+    <!-- Зоопарк -->
+    <xs:complexType name="ZooType">
+        <xs:sequence>
+            <xs:element name="cage" type="CageType" maxOccurs="unbounded"/>
+        </xs:sequence>
+        
+        <xs:attribute name="title" type="xs:string" use="required"/>
+        <xs:attribute name="lang" type="xs:language" use="required"/>
+    </xs:complexType>
+    
+    <!-- Корневой элемент документа -->
+    <xs:element name="zoo" type="ZooType"/>
+    
+</xs:schema>
