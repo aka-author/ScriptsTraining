@@ -40,14 +40,21 @@ my_root=$(readlink -f "$(dirname "${BASH_SOURCE[0]}")/..")
 content=$my_root/content
 
 # Путь к исходному документу
-src_document=$content/tz-nalog-domashniy-pitomets.md
+src_document=$content/opz-25-nalog-domashniy-pitomets.md
 
 # Путь к папке, в которую мы записываем результаты
 out=$my_root/out
 if [ ! -d "$out" ]; then mkdir "$out"; fi
 
+# Таблица стилей для HTML
+css=$my_root/css/techdoc.css
+css_out=$out/css/techdoc.css
+mkdir -p "$out/css"
+cp -f "$css" "$css_out"
+
 # Публикуем документ из Markdown в HTML
-"$pandoc" "$src_document" -o "$out/tz-nalog-domashniy-pitomets.html"
+html_out=$out/opz-25-nalog-domashniy-pitomets.html
+"$pandoc" "$src_document" -o "$html_out" --standalone --css=css/techdoc.css
 
 # Публикуем диаграммы PlantUML в SVG
-"$java" -jar "$plant_uml_jar" -charset UTF-8 -tsvg -o "$out" "$content/img/"*.puml
+"$java" -jar "$plant_uml_jar" -charset UTF-8 -tsvg -o "$out/img" "$content/img/"*.puml

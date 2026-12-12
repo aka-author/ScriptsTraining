@@ -40,15 +40,21 @@ rem Путь к папке с контентом
 set content=%my_root%\content
 
 rem Путь к исходному документу
-set src_document=%content%\tz-nalog-domashniy-pitomets.md
+set src_document=%content%\opz-25-nalog-domashniy-pitomets.md
 
 rem Путь к папке, в которую мы записываем результаты
 set out=%my_root%\out
 if not exist "%out%" mkdir "%out%"
 
+rem Таблица стилей для HTML
+set css=%my_root%\css\techdoc.css
+set css_out=%out%\css\techdoc.css
+if not exist "%out%\css" mkdir "%out%\css"
+copy /Y "%css%" "%css_out%"
 
 rem Публикуем документ из Markdown в HTML
-"%pandoc%" "%src_document%" -o "%out%\tz-nalog-domashniy-pitomets.html"
+set html_out=%out%\opz-25-nalog-domashniy-pitomets.html
+"%pandoc%" "%src_document%" -o "%html_out%" --standalone --css=css/techdoc.css
 
 rem Публикуем диаграммы PlantUML в SVG
-"%java%" -jar "%plant_uml_jar%" -charset UTF-8 -tsvg -o "%out%" "%content%\img\*.puml"
+"%java%" -jar "%plant_uml_jar%" -charset UTF-8 -tsvg -o "%out%\img" "%content%\img\*.puml"
