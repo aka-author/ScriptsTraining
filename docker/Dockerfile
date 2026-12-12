@@ -3,13 +3,15 @@
 #
 # Сборка (контекст — C:\autodocs):
 #   docker build -f samples-2026-12-dev/docker/Dockerfile -t autodocs-build:latest C:\autodocs
-# Пример: make -C /work/samples-2026-12-dev/05-DOCX-XSLT/tools/make all
+# Пример: make -C /work/samples-2026-12/05-DOCX-XSLT/tools/make all
 
 FROM ubuntu:24.04
 
 ARG PLANTUML_VERSION=1.2026.2
 
 ENV DEBIAN_FRONTEND=noninteractive
+ENV LANG=C.UTF-8
+ENV LC_ALL=C.UTF-8
 ENV TZ=Europe/Moscow
 RUN ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && echo $TZ > /etc/timezone
 ENV PLANTUML_JAR=/opt/plantuml/plantuml.jar
@@ -50,8 +52,9 @@ RUN printf '%s\n' \
 
 RUN mkdir -p /opt/saxon \
     && curl -fsSL -o /opt/saxon/saxon9.jar \
-        "https://downloads.sourceforge.net/project/saxon/Saxon-HE/9.9/SaxonHE9-9-1-8J.jar"
+        "https://repo1.maven.org/maven2/net/sf/saxon/Saxon-HE/9.9.1-8/Saxon-HE-9.9.1-8.jar"
 
+ARG samples_tree_stamp=2026-12-12
 COPY samples-2026-12 /work/samples-2026-12
 COPY samples-2026-12-dev /work/samples-2026-12-dev
 
@@ -72,4 +75,4 @@ RUN java -version \
     && zip -v | head -n 1 \
     && test -f /opt/saxon/saxon9.jar \
     && test -d /work/samples-2026-12/01-publish-doc/content \
-    && test -d /work/samples-2026-12-dev/05-DOCX-XSLT/tools/make
+    && test -d /work/samples-2026-12/05-DOCX-XSLT/tools/make

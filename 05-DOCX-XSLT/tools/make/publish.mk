@@ -21,7 +21,6 @@ $(pdf_out): $(doc_to_publish) $(pdf_template)
 	  --template="$(pdf_template)" \
 	  --pdf-engine=xelatex \
 	  --pdf-engine-opt=-interaction=nonstopmode \
-	  --pdf-engine-opt=-quiet \
 	  --pdf-engine-opt=-output-directory="$(tmp)" \
 	  --toc \
 	  --number-sections \

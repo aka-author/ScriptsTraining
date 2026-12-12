@@ -9,11 +9,50 @@
 \setmainlanguage{russian}
 % Подпись к рисункам: «Рисунок 1. …», не «Рис. 1: …»
 \addto\captionsrussian{\renewcommand{\figurename}{Рисунок}}
-$if(mainfont)$
-% Основной шрифт из build.bat (-V mainfont=...)
-\setmainfont{$mainfont$}
-\newfontfamily\cyrillicfont{$mainfont$}
-$endif$
+% Шрифты PT (OFL), каталог tools/fonts; путь относительно tmp при pandoc/xelatex
+\newcommand{\projectfontpath}{../tools/fonts/}
+\setmainfont{PT Serif}[
+  Path=\projectfontpath,
+  Extension=.ttf,
+  UprightFont=PT_Serif-Web-Regular,
+  BoldFont=PT_Serif-Web-Bold,
+  ItalicFont=PT_Serif-Web-Italic,
+  BoldItalicFont=PT_Serif-Web-BoldItalic,
+]
+\newfontfamily\cyrillicfont{PT Serif}[
+  Path=\projectfontpath,
+  Extension=.ttf,
+  UprightFont=PT_Serif-Web-Regular,
+  BoldFont=PT_Serif-Web-Bold,
+  ItalicFont=PT_Serif-Web-Italic,
+  BoldItalicFont=PT_Serif-Web-BoldItalic,
+]
+\setsansfont{PT Sans}[
+  Path=\projectfontpath,
+  Extension=.ttf,
+  UprightFont=PT_Sans-Web-Regular,
+  BoldFont=PT_Sans-Web-Bold,
+  ItalicFont=PT_Sans-Web-Italic,
+  BoldItalicFont=PT_Sans-Web-BoldItalic,
+]
+\newfontfamily\cyrillicfontsf{PT Sans}[
+  Path=\projectfontpath,
+  Extension=.ttf,
+  UprightFont=PT_Sans-Web-Regular,
+  BoldFont=PT_Sans-Web-Bold,
+  ItalicFont=PT_Sans-Web-Italic,
+  BoldItalicFont=PT_Sans-Web-BoldItalic,
+]
+\setmonofont{PT Mono}[
+  Path=\projectfontpath,
+  Extension=.ttf,
+  UprightFont=PTM55FT,
+]
+\newfontfamily\cyrillicfonttt{PT Mono}[
+  Path=\projectfontpath,
+  Extension=.ttf,
+  UprightFont=PTM55FT,
+]
 
 \usepackage{amsmath,amssymb}
 \usepackage{longtable,booktabs,array,calc}
@@ -102,11 +141,7 @@ $if(toc)$
 {
 \setcounter{tocdepth}{$toc-depth$}
 \begin{center}
-$if(mainfont)$
   {\rmfamily\fontsize{16}{20}\selectfont\bfseries\color{HeadingBlue} Содержание\par}
-$else$
-  {\Large\bfseries\color{HeadingBlue} Содержание\par}
-$endif$
 \end{center}
 \vspace{1em}
 \makeatletter
