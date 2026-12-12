@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project name="publish">
+
+	<property name="pdf_template" location="${tools}/tex/pdf-template.tex"/>
+
+	<target name="check-doc-to-publish">
+		<fail message="задайте doc_to_publish — путь к markdown для публикации" unless="doc_to_publish"/>
+	</target>
+
+	<target name="publish-html-pre" depends="init,check-doc-to-publish">
+		<basename property="doc.base" file="${doc_to_publish}" suffix=".md"/>
+		<property name="html_out" location="${out_html}/${doc.base}.html"/>
+		<uptodate property="publish.html.skip" targetfile="${html_out}">
+			<srcfiles file="${doc_to_publish}"/>
+		</uptodate>
+	</target>
+
+	<target name="publish-html" depends="publish-html-pre" unless="publish.html.skip">
+		<mkdir dir="${out_html}"/>
+		<exec executable="${pandoc}" failonerror="true" dir="${tools}">
+			<env key="PATH" value="${build_path}"/>
+			<arg value="${doc_to_publish}"/>
+			<arg value="-o"/>
+			<arg value="${html_out}"/>
+		</exec>
+	</target>
+
+	<target name="publish-pdf-pre" depends="init,check-doc-to-publish">
+		<basename property="doc.base" file="${doc_to_publish}" suffix=".md"/>
+		<property name="pdf_out" location="${out_pdf}/${doc.base}.pdf"/>
+		<property name="pandoc.resource.path" value="${tmp};${content}"/>
+		<uptodate property="publish.pdf.skip" targetfile="${pdf_out}">
+			<srcresources>
+				<file file="${doc_to_publish}"/>
+				<file file="${pdf_template}"/>
+			</srcresources>
+		</uptodate>
+	</target>
+
+	<target name="publish-pdf" depends="publish-pdf-pre" unless="publish.pdf.skip">
+		<mkdir dir="${out_pdf}"/>
+		<mkdir dir="${tmp}"/>
+		<exec executable="${pandoc}" failonerror="true" dir="${tools}">
+			<env key="PATH" value="${build_path}"/>
+			<arg value="${doc_to_publish}"/>
+			<arg value="--resource-path=${pandoc.resource.path}"/>
+			<arg value="--template=${pdf_template}"/>
+			<arg value="--pdf-engine=xelatex"/>
+			<arg value="--pdf-engine-opt=-interaction=nonstopmode"/>
+			<arg value="--pdf-engine-opt=-output-directory=${tmp}"/>
+			<arg value="--toc"/>
+			<arg value="--number-sections"/>
+			<arg value="--shift-heading-level-by=-1"/>
+			<arg value="-V"/>
+			<arg value="lang=ru-RU"/>
+			<arg value="-V"/>
+			<arg value="mainfont=Times New Roman"/>
+			<arg value="-o"/>
+			<arg value="${pdf_out}"/>
+		</exec>
+	</target>
+
+</project>

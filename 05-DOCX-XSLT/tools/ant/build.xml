@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Сборка комплекта документов -->
+<project name="05-DOCX-XSLT" default="all" basedir="../..">
+
+	<property name="my_root" location="${basedir}"/>
+
+	<import file="cfg.xml"/>
+	<import file="abbrevs.xml"/>
+	<import file="tz.xml"/>
+	<import file="publish.xml"/>
+
+	<!-- Подготовим рисунки для всех документов -->
+	<target name="plantuml-img" depends="init">
+		<mkdir dir="${tmp_img}"/>
+		<apply executable="${java}" parallel="false" failonerror="true">
+			<env key="PATH" value="${build_path}"/>
+			<arg value="-jar"/>
+			<arg path="${plantuml_jar}"/>
+			<arg value="-charset"/>
+			<arg value="UTF-8"/>
+			<arg value="-tsvg"/>
+			<arg value="-o"/>
+			<arg path="${tmp_img}"/>
+			<fileset dir="${content_img}" includes="*.puml"/>
+		</apply>
+	</target>
+
+	<!-- Опубликуем ТЗ в HTML и PDF -->
+	<property name="tz_html" location="${out_html}/${tz_stem_filename}.html"/>
+	<property name="tz_pdf" location="${out_pdf}/${tz_stem_filename}.pdf"/>
+
+	<target name="tz-html-pre" depends="tz-complete,plantuml-img">
+		<property name="doc_to_publish" location="${tz_complete_path}"/>
+	</target>
+
+	<target name="tz-html" depends="tz-html-pre,publish-html"/>
+
+	<target name="tz-pdf" depends="tz-html,publish-pdf"/>
+
+	<!-- Полная сборка комплекта документов -->
+	<target name="all" depends="tz-pdf"/>
+
+</project>

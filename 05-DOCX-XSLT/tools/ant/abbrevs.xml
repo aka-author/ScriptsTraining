@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Таблица сокращений для документа: content/X.md -> tmp/X-abbrevs.md -->
+<!--
+make -f abbrevs.mk "<my_root>/tmp/X-abbrevs.md"
+-->
+<project name="abbrevs">
+
+	<property name="abbrevs_table_path" location="${content}/abbrevs.md"/>
+	<property name="extract_abbrevs_py" location="${tools}/py/extract-abbrevs.py"/>
+	<property name="filter_abbrevs_table_py" location="${tools}/py/filter-abbrevs-table.py"/>
+
+	<!-- Найдем сокращения, которые встречаются в документе -->
+	<target name="tz-abbrevs-txt-pre" depends="init">
+		<property name="tz_content_md_path" location="${content}/${tz_stem_filename}.md"/>
+		<property name="tz_abbrevs_txt_path" location="${tmp}/${tz_stem_filename}-abbrevs.txt"/>
+		<uptodate property="tz.abbrevs.txt.skip" targetfile="${tz_abbrevs_txt_path}">
+			<srcresources>
+				<file file="${tz_content_md_path}"/>
+				<file file="${extract_abbrevs_py}"/>
+			</srcresources>
+		</uptodate>
+	</target>
+
+	<target name="tz-abbrevs-txt" depends="tz-abbrevs-txt-pre" unless="tz.abbrevs.txt.skip">
+		<mkdir dir="${tmp}"/>
+		<exec executable="${python}" failonerror="true">
+			<env key="PATH" value="${build_path}"/>
+			<arg value="${extract_abbrevs_py}"/>
+			<arg value="${tz_content_md_path}"/>
+			<arg value="${tz_abbrevs_txt_path}"/>
+		</exec>
+	</target>
+
+	<!-- Оставим в полной таблице только найденные сокращения -->
+	<target name="tz-abbrevs-md-pre" depends="tz-abbrevs-txt">
+		<property name="tz_abbrevs_txt_path" location="${tmp}/${tz_stem_filename}-abbrevs.txt"/>
+		<property name="tz_abbrevs_md_path" location="${tmp}/${tz_stem_filename}-abbrevs.md"/>
+		<uptodate property="tz.abbrevs.md.skip" targetfile="${tz_abbrevs_md_path}">
+			<srcresources>
+				<file file="${tz_abbrevs_txt_path}"/>
+				<file file="${abbrevs_table_path}"/>
+				<file file="${filter_abbrevs_table_py}"/>
+			</srcresources>
+		</uptodate>
+	</target>
+
+	<target name="tz-abbrevs-md" depends="tz-abbrevs-md-pre" unless="tz.abbrevs.md.skip">
+		<mkdir dir="${tmp}"/>
+		<exec executable="${python}" failonerror="true">
+			<env key="PATH" value="${build_path}"/>
+			<arg value="${filter_abbrevs_table_py}"/>
+			<arg value="${tz_abbrevs_txt_path}"/>
+			<arg value="${abbrevs_table_path}"/>
+			<arg value="${tz_abbrevs_md_path}"/>
+		</exec>
+	</target>
+
+</project>

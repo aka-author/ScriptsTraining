@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Конфигурация сборки документов -->
+<!-- Защита от ошибок при многократном включении этого файла -->
+<project name="cfg">
+
+	<!--
+	Структура папок проекта
+	-->
+
+	<!-- Абсолютный путь к корневой папке проекта -->
+	<property name="my_root" location="${ant.file.cfg}/../.."/>
+
+	<!-- Абсолютный путь к папке с инструментами сборки -->
+	<property name="tools" location="${my_root}/tools"/>
+
+	<!-- Абсолютный путь к папке с исходными документами -->
+	<property name="source" location="${my_root}/source"/>
+
+	<!-- Абсолютные пути к временным папкам -->
+	<property name="tmp" location="${my_root}/tmp"/>
+	<property name="tmp_img" location="${tmp}/img"/>
+
+	<!-- Абсолютный путь к папке с содержимым документов -->
+	<property name="content" location="${my_root}/content"/>
+	<property name="content_img" location="${content}/img"/>
+
+	<!-- Абсолютные пути к папкам с результатами сборки -->
+	<property name="out" location="${my_root}/out"/>
+	<property name="out_html" location="${out}/html"/>
+	<property name="out_pdf" location="${out}/pdf"/>
+
+	<!--
+	Инструменты сборки
+	-->
+
+	<!-- Сначала поймем, какая у нас ОС -->
+	<target name="init-folders">
+		<condition property="os.linux">
+			<os name="Linux"/>
+		</condition>
+		<condition property="os.macos">
+			<os family="mac"/>
+		</condition>
+		<condition property="os.windows">
+			<os family="windows"/>
+		</condition>
+	</target>
+
+	<!-- Инструменты сборки Linux -->
+	<target name="platform-tools-linux" if="os.linux">
+		<!-- Среда выполнения Java -->
+		<property name="java" value="java"/>
+		<!-- Интерпретатор Python -->
+		<property name="python" value="python3"/>
+		<!-- Распаковщик ZIP архивов -->
+		<property name="unzip" value="unzip"/>
+		<!-- Конвертер документов из Markdown в HTML и DOCX -->
+		<property name="pandoc" value="pandoc"/>
+		<!-- XSLT-процессор для преобразования DOCX в HTML -->
+		<property name="saxon_jar" value="/opt/saxon/saxon9.jar"/>
+		<!-- Конвертер диаграмм PlantUML в PNG -->
+		<property name="plantuml_jar" value="/opt/plantuml/plantuml.jar"/>
+		<!-- Издательская система TeX -->
+		<property name="tex_bin" value="/usr/bin"/>
+		<property name="rsvg_bin" value="/usr/bin"/>
+		<!-- Добавляем в PATH папку с инструментами сборки -->
+		<property name="build_path" value="${tex_bin}:${rsvg_bin}:/usr/local/bin:/usr/bin:${env.PATH}"/>
+		<!-- Функция создания папки -->
+		<!-- Функция копирования файла -->
+		<!-- Идентификатор платформы -->
+		<property name="_platform_tools" value="linux"/>
+	</target>
+
+	<!-- Инструменты сборки macOS -->
+	<target name="platform-tools-macos" if="os.macos">
+		<!-- Среда выполнения Java -->
+		<property name="java" value="java"/>
+		<!-- Интерпретатор Python -->
+		<property name="python" value="python3"/>
+		<!-- Распаковщик ZIP архивов -->
+		<property name="unzip" value="unzip"/>
+		<!-- Конвертер документов из Markdown в HTML и DOCX -->
+		<property name="pandoc" value="pandoc"/>
+		<!-- XSLT-процессор для преобразования DOCX в HTML -->
+		<property name="saxon_jar" value="/opt/saxon/saxon9.jar"/>
+		<property name="plantuml_jar" value="/opt/homebrew/opt/plantuml/libexec/plantuml.jar"/>
+		<!-- Издательская система TeX -->
+		<property name="tex_bin" value="/Library/TeX/texbin"/>
+		<property name="rsvg_bin" value="/opt/homebrew/bin"/>
+		<!-- Добавляем в PATH папку с инструментами сборки -->
+		<property name="build_path" value="${tex_bin}:${rsvg_bin}:/opt/homebrew/bin:/usr/bin:${env.PATH}"/>
+		<!-- Функция создания папки -->
+		<!-- Функция копирования файла -->
+		<!-- Идентификатор платформы -->
+		<property name="_platform_tools" value="macos"/>
+	</target>
+
+	<!-- Инструменты сборки Windows -->
+	<target name="platform-tools-windows" if="os.windows">
+		<!-- Среда выполнения Java -->
+		<property name="java" value="java"/>
+		<!-- Интерпретатор Python -->
+		<property name="python" value="C:/Python312/python.exe"/>
+		<!-- Распаковщик ZIP архивов -->
+		<property name="unzip" value="c:/zip/unzip.exe"/>
+		<!-- Конвертер документов из Markdown в HTML и DOCX -->
+		<property name="pandoc" value="C:/Program Files/Pandoc/pandoc.exe"/>
+		<!-- XSLT-процессор для преобразования DOCX в HTML -->
+		<property name="saxon_jar" value="c:/Saxon/saxon9.jar"/>
+		<!-- Конвертер диаграмм PlantUML в PNG -->
+		<property name="plantuml_jar" value="C:/PlantUML/bin/plantuml.jar"/>
+		<!-- Издательская система TeX -->
+		<property name="tex_bin" value="C:/tex/MiKTeX/miktex/bin/x64"/>
+		<property name="rsvg_bin" value="C:/rsvg/bin"/>
+		<!-- Добавляем в PATH папку с инструментами сборки -->
+		<property name="build_path" value="${tex_bin};${rsvg_bin};${env.PATH}"/>
+		<!-- Функция создания папки -->
+		<!-- Функция копирования файла -->
+		<!-- Идентификатор платформы -->
+		<property name="_platform_tools" value="windows"/>
+	</target>
+
+	<target name="init-check-platform">
+		<fail message="неподдерживаемая ОС: OS=${env.OS} uname=${os.name}" unless="_platform_tools"/>
+	</target>
+
+	<target name="init"
+		depends="init-folders,platform-tools-linux,platform-tools-macos,platform-tools-windows,init-check-platform"/>
+
+	<!-- Запрещаем утилите make удалять промежуточные файлы -->
+
+</project>
