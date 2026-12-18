@@ -1,0 +1,27 @@
+{
+  "id": "installation",
+  "title": "Установка",
+  "description": "Перед установкой подготовьте сервер приложений, каталог для файлового архива и",
+  "source": "@site/docs/installation.md",
+  "sourceDirName": ".",
+  "slug": "/installation",
+  "permalink": "/docs/installation",
+  "draft": false,
+  "unlisted": false,
+  "tags": [],
+  "version": "current",
+  "frontMatter": {
+    "id": "installation",
+    "title": "Установка",
+    "sidebar_label": "Установка"
+  },
+  "sidebar": "tutorialSidebar",
+  "previous": {
+    "title": "Обзор",
+    "permalink": "/docs/intro"
+  },
+  "next": {
+    "title": "Конфигурация",
+    "permalink": "/docs/configuration"
+  }
+}

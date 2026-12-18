@@ -1,0 +1,23 @@
+@startuml
+title Обновление баланса клиента
+
+participant Client as "Клиент"
+participant Bank as "Банк"
+participant PayControl as "PayControl"
+participant ClientDesk as "ClientDesk"
+
+Client -> Bank: Выполнить платеж
+
+Bank -> PayControl: Передать информацию о платеже
+
+PayControl -> PayControl: Проверить платеж
+PayControl -> PayControl: Определить клиента
+
+PayControl -> ClientDesk: Зачислить платеж
+
+ClientDesk -> ClientDesk: Обновить баланс клиента
+ClientDesk -> ClientDesk: Проверить достаточность баланса
+
+ClientDesk --> PayControl: Баланс обновлен
+
+@enduml

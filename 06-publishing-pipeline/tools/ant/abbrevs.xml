@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+Построение таблицы сокращений для одного документа.
+Из полной таблицы content/abbrevs.md берутся только сокращения из списка
+tmp/что-нибудь-abbrevs.txt.
+Результат сохраняется в tmp/что-нибудь-abbrevs.md.
+
+Логика tools/make/abbrevs.mk.
+Пример вызова make:
+  make -f abbrevs.mk "<my_root>/tmp/что-нибудь-abbrevs.md"
+-->
+<project name="abbrevs">
+
+	<!-- Полная таблица сокращений проекта (abbrevs_table_path в cfg.mk). -->
+	<property name="abbrevs_table_path" location="${content}/abbrevs.md"/>
+	<!-- Скрипт extract_abbrevs_script: список сокращений из документа Markdown. -->
+	<property name="extract_abbrevs_py" location="${tools}/py/extract-abbrevs.py"/>
+	<!-- Скрипт filter_abbrevs_table_script: отфильтрованная таблица для одного документа. -->
+	<property name="filter_abbrevs_table_py" location="${tools}/py/filter-abbrevs-table.py"/>
+
+	<!--
+	Находим сокращения, которые встречаются в тексте технического задания,
+	и записываем их в tmp/tz-nalog-domashniy-pitomets-abbrevs.txt.
+	Списки для всех документов content/*.md строит update-abbrev-table (extract-abbrev-lists).
+	-->
+	<target name="tz-abbrevs-txt-pre" depends="init">
+		<property name="tz_content_md_path" location="${content}/${tz_stem_filename}.md"/>
+		<property name="tz_abbrevs_txt_path" location="${tmp}/${tz_stem_filename}-abbrevs.txt"/>
+		<uptodate property="tz.abbrevs.txt.skip" targetfile="${tz_abbrevs_txt_path}">
+			<srcresources>
+				<file file="${tz_content_md_path}"/>
+				<file file="${extract_abbrevs_py}"/>
+			</srcresources>
+		</uptodate>
+	</target>
+
+	<!-- Запускает extract_abbrevs_script и записывает список сокращений в tmp/*-abbrevs.txt. -->
+	<target name="tz-abbrevs-txt" depends="tz-abbrevs-txt-pre" unless="tz.abbrevs.txt.skip">
+		<mkdir dir="${tmp}"/>
+		<exec executable="${python}" failonerror="true">
+			<env key="PATH" value="${build_path}"/>
+			<arg value="${extract_abbrevs_py}"/>
+			<arg value="${tz_content_md_path}"/>
+			<arg value="${tz_abbrevs_txt_path}"/>
+		</exec>
+	</target>
+
+	<!--
+	Цель строит таблицу сокращений для документа.
+	В нее попадают только строки полной таблицы для сокращений из списка tmp/*-abbrevs.txt.
+	-->
+	<target name="tz-abbrevs-md-pre" depends="tz-abbrevs-txt">
+		<property name="tz_abbrevs_txt_path" location="${tmp}/${tz_stem_filename}-abbrevs.txt"/>
+		<property name="tz_abbrevs_md_path" location="${tmp}/${tz_stem_filename}-abbrevs.md"/>
+		<uptodate property="tz.abbrevs.md.skip" targetfile="${tz_abbrevs_md_path}">
+			<srcresources>
+				<file file="${tz_abbrevs_txt_path}"/>
+				<file file="${abbrevs_table_path}"/>
+				<file file="${filter_abbrevs_table_py}"/>
+			</srcresources>
+		</uptodate>
+	</target>
+
+	<!-- Запускает filter_abbrevs_table_script и строит tmp/*-abbrevs.md для вставки в документ. -->
+	<target name="tz-abbrevs-md" depends="tz-abbrevs-md-pre" unless="tz.abbrevs.md.skip">
+		<mkdir dir="${tmp}"/>
+		<exec executable="${python}" failonerror="true">
+			<env key="PATH" value="${build_path}"/>
+			<arg value="${filter_abbrevs_table_py}"/>
+			<arg value="${tz_abbrevs_txt_path}"/>
+			<arg value="${abbrevs_table_path}"/>
+			<arg value="${tz_abbrevs_md_path}"/>
+		</exec>
+	</target>
+
+</project>

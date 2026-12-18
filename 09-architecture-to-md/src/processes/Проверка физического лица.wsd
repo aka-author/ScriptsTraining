@@ -1,0 +1,40 @@
+@startuml
+title Проверка физического лица
+     
+participant Client as "Клиент"
+participant ClientSystem as "Система клиента"
+participant CheckApi as "API проверки"
+participant ClientDesk as "ClientDesk"
+participant KycCore as "KYC-Core"
+participant PersonDb as "БД Физлица"
+participant Sources as "Внешние источники"
+
+Client -> ClientSystem : Направить запрос на проверку
+ClientSystem -> CheckApi : Передать данные физлица
+
+CheckApi -> ClientDesk : Проверить подключение услуги и баланс
+ClientDesk --> CheckApi : Проверка разрешена
+
+CheckApi -> KycCore : Создать проверку
+
+KycCore -> KycCore : Проверить входные данные
+KycCore -> KycCore : Проанализировать документ
+KycCore -> KycCore : Извлечь данные из документа
+KycCore -> KycCore : Сравнить лицо с документом
+
+KycCore -> PersonDb : Найти или создать профиль
+PersonDb --> KycCore : Профиль найден или создан
+
+KycCore -> Sources : Проверить санкции и PEP
+Sources --> KycCore : Результаты скрининга
+
+KycCore -> KycCore : Рассчитать итоговый риск
+KycCore -> PersonDb : Сохранить результат проверки
+
+KycCore --> CheckApi : Результат проверки
+CheckApi -> ClientDesk : Зафиксировать потребление услуги
+ClientDesk --> CheckApi : Потребление учтено
+
+CheckApi --> ClientSystem : Отчет о проверке
+
+@enduml

@@ -1,0 +1,253 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+Конфигурация сборки документов.
+Здесь задаются только пути и переменные; целей публикации в этом файле нет.
+Логика tools/make/cfg.mk.
+
+Файл подключают через import в build.xml.
+Повторный import того же project в Ant не дублирует свойства.
+-->
+<project name="cfg">
+
+	<!--
+	Структура папок проекта
+	-->
+
+	<!--
+	Корневая папка примера 06-publishing-pipeline.
+	Она находится на два уровня выше папки tools/ant, где лежит этот файл.
+	-->
+	<property name="my_root" location="${ant.file.cfg}/../.."/>
+
+	<!-- Папка с инструментами сборки: скриптами, makefile, стилями CSS и XSLT. -->
+	<property name="tools" location="${my_root}/tools"/>
+
+	<!-- Папка с исходными файлами не в формате Markdown, например с договором DOCX. -->
+	<property name="source" location="${my_root}/source"/>
+
+	<!--
+	Папка с промежуточными файлами сборки.
+	Ее можно очистить скриптом clean.sh: при следующей сборке файлы создадутся заново.
+	-->
+	<property name="tmp" location="${my_root}/tmp"/>
+	<!-- Папка с рисунками SVG, которые PlantUML построил из диаграмм. -->
+	<property name="tmp_img" location="${tmp}/img"/>
+
+	<!--
+	Папка с файлами, которые правит автор: документами Markdown,
+	таблицей сокращений и диаграммами.
+	-->
+	<property name="content" location="${my_root}/content"/>
+	<!-- Папка с исходными текстами диаграмм PlantUML. -->
+	<property name="content_img" location="${content}/img"/>
+
+	<!-- Папка с готовыми документами, которые создает цель all в build.xml. -->
+	<property name="out" location="${my_root}/out"/>
+	<!-- Папка с готовыми документами в формате HTML. -->
+	<property name="out_html" location="${out}/html"/>
+	<!-- Папка с готовыми документами в формате PDF. -->
+	<property name="out_pdf" location="${out}/pdf"/>
+
+	<!--
+	Название документа, которое Pandoc записывает в метаданные HTML и PDF.
+	Это не заголовок внутри текста технического задания.
+	-->
+	<property name="doc_title" value="Пример"/>
+
+	<!--
+	Таблица сокращений
+	-->
+
+	<!--
+	Окончание имени файла со списком сокращений одного документа, например tmp/X-abbrevs.txt.
+	-->
+	<property name="abbrev_list_postfix" value="-abbrevs.txt"/>
+	<!--
+	Окончание имени файла с таблицей сокращений одного документа, например tmp/X-abbrevs.md.
+	Эту таблицу вставляют в документ.
+	-->
+	<property name="abbrev_table_postfix" value="-abbrevs.md"/>
+	<!-- Стиль XSLT: извлекаем таблицу стадий из XML договора в Markdown. -->
+	<property name="phases_table_xsl" location="${tools}/xsl/extract-phase-table.xsl"/>
+	<!--
+	Скрипт, который вставляет в документ файлы из папки tmp.
+	Какие файлы вставить, указывают директивы include в тексте документа.
+	-->
+	<property name="mdinclude_script" location="${tools}/py/mdinclude.py"/>
+	<!--
+	Скрипт, который добавляет в content/abbrevs.md сокращения из всех списков в папке tmp.
+	-->
+	<property name="merge_abbrevs_table_py" location="${tools}/py/merge-abbrevs-table.py"/>
+
+	<!--
+	Агент Hermes
+	-->
+
+	<!--
+	Поставщик языковой модели для агента Hermes.
+	Значение router выбирает OpenRouter, значение openai выбирает OpenAI.
+	-->
+	<property name="LLM_provider" value="openai"/>
+	<!-- Папка с заданиями для агента Hermes. -->
+	<property name="agentic_dir" location="${tools}/agentic"/>
+	<!--
+	Папка с ключами API вне проекта (файлы router.key и chatgpt.key).
+	Ключи лежат за пределами проекта: так они не попадут в репозиторий Git
+	и в другие хранилища, где ключи могут оказаться доступны неопределенному кругу лиц.
+	Конкретный путь задается в platform-tools-* при init.
+	-->
+	<!-- Задание, по которому агент дописывает расшифровки новых сокращений. -->
+	<property name="update_abbrev_table_prompt" location="${agentic_dir}/update-abbrev-table.md"/>
+	<!-- Команда, которая запускает агента Hermes. -->
+	<property name="hermes" value="hermes"/>
+	<!--
+	Папка, в которую Hermes записывает свои сеансы и журналы (hermes_home в cfg.mk).
+	При вызове hermes chat в update-abbrev-table.xml передается как переменная окружения HERMES_HOME.
+	-->
+	<property name="hermes_home" location="${tmp}"/>
+	<!--
+	Поставщик и модель для hermes chat (параметры provider и model).
+	Значения зависят от LLM_provider, как в cfg.mk.
+	-->
+	<condition property="hermes_provider" value="openrouter">
+		<equals arg1="${LLM_provider}" arg2="router"/>
+	</condition>
+	<condition property="hermes_provider" value="openai-api">
+		<equals arg1="${LLM_provider}" arg2="openai"/>
+	</condition>
+	<condition property="hermes_model" value="openrouter/free">
+		<equals arg1="${LLM_provider}" arg2="router"/>
+	</condition>
+	<condition property="hermes_model" value="gpt-6-luna">
+		<equals arg1="${LLM_provider}" arg2="openai"/>
+	</condition>
+
+	<!--
+	Инструменты сборки
+	-->
+
+	<!--
+	Определяем операционную систему.
+	От нее зависят пути к Java, Pandoc и другим программам сборки.
+	-->
+	<target name="init-folders">
+		<condition property="os.linux">
+			<os name="Linux"/>
+		</condition>
+		<condition property="os.macos">
+			<os family="mac"/>
+		</condition>
+		<condition property="os.windows">
+			<os family="windows"/>
+		</condition>
+	</target>
+
+	<!-- Инструменты сборки Linux -->
+	<target name="platform-tools-linux" if="os.linux">
+		<!-- Среда выполнения Java -->
+		<property name="java" value="java"/>
+		<!-- Интерпретатор Python -->
+		<property name="python" value="python3"/>
+		<!-- Распаковщик ZIP архивов -->
+		<property name="unzip" value="unzip"/>
+		<!-- Конвертер документов из Markdown в HTML и DOCX -->
+		<property name="pandoc" value="pandoc"/>
+		<!--
+		Процессор XSLT Saxon-HE.
+		Он извлекает таблицу стадий из договора по стилю XSLT.
+		-->
+		<property name="saxon_jar" value="/opt/saxon/saxon9.jar"/>
+		<!-- Программа PlantUML, которая рисует диаграммы в формате SVG. -->
+		<property name="plantuml_jar" value="/opt/plantuml/plantuml.jar"/>
+		<!-- Папка с программой XeLaTeX, через которую Pandoc строит PDF. -->
+		<property name="tex_bin" value="/usr/bin"/>
+		<!--
+		Папка с программой rsvg-convert.
+		Pandoc вызывает ее, чтобы вставить рисунки SVG в PDF.
+		-->
+		<property name="rsvg_bin" value="/usr/bin"/>
+		<!-- Добавляем в PATH папку с инструментами сборки -->
+		<property name="build_path" value="${tex_bin}:${rsvg_bin}:/usr/local/bin:/usr/bin:${env.PATH}"/>
+		<!-- Функция создания папки -->
+		<!-- Функция копирования файла -->
+		<!-- Идентификатор платформы -->
+		<property name="_platform_tools" value="linux"/>
+		<!-- Папка с ключами OpenRouter в контейнере сборки. -->
+		<property name="OpenRouter_keys" location="/work/clouds/OpenRouter"/>
+	</target>
+
+	<!--
+	Инструменты сборки macOS.
+	Назначение каждого инструмента описано в блоке Linux выше.
+	-->
+	<target name="platform-tools-macos" if="os.macos">
+		<!-- Среда выполнения Java -->
+		<property name="java" value="java"/>
+		<!-- Интерпретатор Python -->
+		<property name="python" value="python3"/>
+		<!-- Распаковщик ZIP архивов -->
+		<property name="unzip" value="unzip"/>
+		<!-- Конвертер документов из Markdown в HTML и DOCX -->
+		<property name="pandoc" value="pandoc"/>
+		<!-- XSLT-процессор для преобразования DOCX в HTML -->
+		<property name="saxon_jar" value="/opt/saxon/saxon9.jar"/>
+		<property name="plantuml_jar" value="/opt/homebrew/opt/plantuml/libexec/plantuml.jar"/>
+		<!-- Издательская система TeX -->
+		<property name="tex_bin" value="/Library/TeX/texbin"/>
+		<property name="rsvg_bin" value="/opt/homebrew/bin"/>
+		<!-- Добавляем в PATH папку с инструментами сборки -->
+		<property name="build_path" value="${tex_bin}:${rsvg_bin}:/opt/homebrew/bin:/usr/bin:${env.PATH}"/>
+		<!-- Функция создания папки -->
+		<!-- Функция копирования файла -->
+		<!-- Идентификатор платформы -->
+		<property name="_platform_tools" value="macos"/>
+		<!--
+		Папка с ключами OpenRouter.
+		Та же структура, что C:/autodocs/clouds/OpenRouter на Windows.
+		-->
+		<property name="OpenRouter_keys" location="/Users/misha/autodocs/clouds/OpenRouter"/>
+	</target>
+
+	<!--
+	Инструменты сборки Windows.
+	Назначение каждого инструмента описано в блоке Linux выше.
+	-->
+	<target name="platform-tools-windows" if="os.windows">
+		<!-- Среда выполнения Java -->
+		<property name="java" value="java"/>
+		<!-- Интерпретатор Python -->
+		<property name="python" value="C:/Python312/python.exe"/>
+		<!-- Распаковщик ZIP архивов -->
+		<property name="unzip" value="c:/zip/unzip.exe"/>
+		<!-- Конвертер документов из Markdown в HTML и DOCX -->
+		<property name="pandoc" value="C:/Program Files/Pandoc/pandoc.exe"/>
+		<!-- XSLT-процессор для преобразования DOCX в HTML -->
+		<property name="saxon_jar" value="c:/Saxon/saxon9.jar"/>
+		<!-- Конвертер диаграмм PlantUML в PNG -->
+		<property name="plantuml_jar" value="C:/PlantUML/bin/plantuml.jar"/>
+		<!-- Издательская система TeX -->
+		<property name="tex_bin" value="C:/tex/MiKTeX/miktex/bin/x64"/>
+		<property name="rsvg_bin" value="C:/rsvg/bin"/>
+		<!-- Добавляем в PATH папку с инструментами сборки -->
+		<property name="build_path" value="${tex_bin};${rsvg_bin};${env.PATH}"/>
+		<!-- Функция создания папки -->
+		<!-- Функция копирования файла -->
+		<!-- Идентификатор платформы -->
+		<property name="_platform_tools" value="windows"/>
+		<!-- Папка с ключами OpenRouter на локальной машине. -->
+		<property name="OpenRouter_keys" location="C:/autodocs/clouds/OpenRouter"/>
+	</target>
+
+	<!-- Проверка: для текущей ОС должен быть выбран блок platform-tools-*. -->
+	<target name="init-check-platform">
+		<fail message="неподдерживаемая ОС: OS=${env.OS} uname=${os.name}" unless="_platform_tools"/>
+	</target>
+
+	<!--
+	Цель init задает пути к внешним программам и переменную build_path для PATH.
+	Ее подключают через depends="init" перед вызовом java, python, pandoc и unzip.
+	-->
+	<target name="init"
+		depends="init-folders,platform-tools-linux,platform-tools-macos,platform-tools-windows,init-check-platform"/>
+
+</project>

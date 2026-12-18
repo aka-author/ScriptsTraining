@@ -1,0 +1,42 @@
+@startuml
+title Онбординг клиента
+
+actor "Сейлз" as Sales
+participant "АРМ сейлза" as SalesApp
+participant "ClientDesk" as ClientDesk
+database "БД Клиенты" as ClientDb
+
+entity "Лид" as Lead
+entity "Клиент" as Client
+participant "Договор на оказание услуг" as Contract
+
+Sales -> SalesApp : Регистрирует лида
+SalesApp -> ClientDesk : Создать лида
+ClientDesk -> ClientDb : Сохранить лида
+ClientDb --> ClientDesk : Лид создан
+
+Sales -> SalesApp : Инициирует подключение услуги
+SalesApp -> ClientDesk : Запрос на подключение
+
+ClientDesk -> ClientDesk : Выполнить онбординг клиента
+
+ClientDesk -> ClientDb : Проверить данные компании
+ClientDb --> ClientDesk : Данные подтверждены
+
+ClientDesk -> ClientDesk : Зарегистрировать клиента
+ClientDesk -> ClientDb : Создать аккаунт клиента
+ClientDb --> ClientDesk : Аккаунт создан
+
+ClientDesk -> ClientDesk : Выпустить API-ключи
+ClientDesk -> ClientDb : Сохранить параметры доступа
+
+ClientDesk -> ClientDesk : Активировать тарифный план
+
+ClientDesk -> ClientDb : Зафиксировать статус "Услуга подключена"
+
+ClientDesk --> SalesApp : Клиент подключен
+
+ClientDesk -> Client : Создан клиент
+ClientDesk -> Contract : Заключен договор
+
+@enduml

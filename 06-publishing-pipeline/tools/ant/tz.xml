@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+Сборка технического задания в формате Markdown.
+Собираем готовый файл в tmp: таблица стадий из договора DOCX,
+таблица сокращений для этого задания и прочие вставки по директивам include.
+Логика tools/make/tz.mk.
+-->
+<project name="tz">
+
+	<!-- Имя файла технического задания без расширения (tz_stem_filename в tz.mk). -->
+	<property name="tz_stem_filename" value="tz-nalog-domashniy-pitomets"/>
+
+	<!-- Путь к исходному тексту технического задания, который пишет автор. -->
+	<property name="tz_content_md_path" location="${content}/${tz_stem_filename}.md"/>
+	<!-- Путь к собранному заданию со всеми вставками; его публикует Pandoc. -->
+	<property name="tz_complete_path" location="${tmp}/${tz_stem_filename}.md"/>
+	<!-- Путь к договору в формате DOCX; из него берем таблицу стадий работ. -->
+	<property name="contract_docx_path" location="${source}/PetTax_System_Development_Contract.docx"/>
+	<!-- Папка, в которую распаковываем договор. DOCX — это ZIP-архив с XML внутри. -->
+	<property name="contract_unpack_dir" location="${tmp}/PetTax_System_Development_Contract"/>
+	<!-- Путь к файлу XML с основным текстом договора внутри распакованного DOCX. -->
+	<property name="contract_xml_path" location="${contract_unpack_dir}/word/document.xml"/>
+	<!-- Путь к таблице стадий работ из договора в формате Markdown. -->
+	<property name="phases_md_path" location="${tmp}/phases.md"/>
+
+	<!-- Цель распаковывает договор DOCX и получает файл XML с текстом договора. -->
+	<target name="contract-xml-pre" depends="init">
+		<uptodate property="contract.xml.skip" targetfile="${contract_xml_path}">
+			<srcfiles file="${contract_docx_path}"/>
+		</uptodate>
+	</target>
+
+	<!-- Распаковываем DOCX в contract_unpack_dir программой unzip (-o перезаписывает файлы). -->
+	<target name="contract-xml" depends="contract-xml-pre" unless="contract.xml.skip">
+		<mkdir dir="${contract_unpack_dir}"/>
+		<exec executable="${unzip}" failonerror="true">
+			<env key="PATH" value="${build_path}"/>
+			<arg value="-o"/>
+			<arg value="-q"/>
+			<arg value="-DD"/>
+			<arg value="${contract_docx_path}"/>
+			<arg value="-d"/>
+			<arg value="${contract_unpack_dir}"/>
+		</exec>
+	</target>
+
+	<!--
+	Цель извлекает таблицу стадий работ из XML договора
+	и сохраняет ее в формате Markdown (стиль phases_table_xsl, Saxon).
+	-->
+	<target name="phases-md-pre" depends="contract-xml">
+		<uptodate property="phases.md.skip" targetfile="${phases_md_path}">
+			<srcresources>
+				<file file="${contract_xml_path}"/>
+				<file file="${phases_table_xsl}"/>
+			</srcresources>
+		</uptodate>
+	</target>
+
+	<!-- Запускаем Saxon-HE: contract_xml_path + phases_table_xsl → phases_md_path. -->
+	<target name="phases-md" depends="phases-md-pre" unless="phases.md.skip">
+		<mkdir dir="${tmp}"/>
+		<exec executable="${java}" failonerror="true">
+			<env key="PATH" value="${build_path}"/>
+			<arg value="-XX:-UsePerfData"/>
+			<arg value="-jar"/>
+			<arg value="${saxon_jar}"/>
+			<arg value="-s:${contract_xml_path}"/>
+			<arg value="-xsl:${phases_table_xsl}"/>
+			<arg value="-o:${phases_md_path}"/>
+		</exec>
+	</target>
+
+	<!--
+	Цель собирает техническое задание: вставляем в исходный текст
+	таблицу стадий и таблицу сокращений (скрипт mdinclude_script).
+	-->
+	<target name="tz-complete-pre" depends="phases-md,tz-abbrevs-md">
+		<uptodate property="tz.complete.skip" targetfile="${tz_complete_path}">
+			<srcresources>
+				<file file="${phases_md_path}"/>
+				<file file="${tmp}/${tz_stem_filename}-abbrevs.md"/>
+				<file file="${tz_content_md_path}"/>
+				<file file="${mdinclude_script}"/>
+			</srcresources>
+		</uptodate>
+	</target>
+
+	<!-- mdinclude_script подставляет phases.md и таблицу сокращений в tz_content_md_path. -->
+	<target name="tz-complete" depends="tz-complete-pre" unless="tz.complete.skip">
+		<mkdir dir="${tmp}"/>
+		<exec executable="${python}" failonerror="true">
+			<env key="PATH" value="${build_path}"/>
+			<arg value="${mdinclude_script}"/>
+			<arg value="${tz_content_md_path}"/>
+			<arg value="${tz_complete_path}"/>
+			<arg value="${tmp}"/>
+		</exec>
+	</target>
+
+</project>

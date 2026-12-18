@@ -1,0 +1,5 @@
+{
+  "theme.ErrorPageContent.title": "На странице произошел сбой.",
+  "theme.ErrorPageContent.tryAgain": "Попробуйте еще раз",
+  "theme.colorToggle.ariaLabel.mode.dark": "Темный режим"
+}

@@ -1,0 +1,56 @@
+:root {
+  --ifm-color-primary: #2563eb;
+  --ifm-color-primary-dark: #1d4ed8;
+  --ifm-color-primary-darker: #1e40af;
+  --ifm-color-primary-darkest: #1e3a8a;
+  --ifm-color-primary-light: #3b82f6;
+  --ifm-color-primary-lighter: #60a5fa;
+  --ifm-color-primary-lightest: #93c5fd;
+  --compatibility-border: #bfdbfe;
+  --compatibility-background: #eff6ff;
+  --compatibility-title: #1e3a8a;
+}
+
+[data-theme='dark'] {
+  --compatibility-border: #1d4ed8;
+  --compatibility-background: #172554;
+  --compatibility-title: #bfdbfe;
+}
+
+.homePage {
+  min-height: 60vh;
+}
+
+.compatibilityBlock {
+  margin: 0 0 1.5rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--compatibility-border);
+  border-radius: 12px;
+  background: var(--compatibility-background);
+}
+
+.compatibilityBlock__title {
+  margin: 0 0 0.75rem;
+  color: var(--compatibility-title);
+  font-size: 1.1rem;
+}
+
+.compatibilityBlock__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.compatibilityBlock__badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  background: var(--ifm-color-primary);
+  color: #fff;
+  font-weight: 600;
+  line-height: 1.3;
+}

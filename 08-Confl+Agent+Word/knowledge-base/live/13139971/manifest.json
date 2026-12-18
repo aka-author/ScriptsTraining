@@ -1,0 +1,45 @@
+{
+  "root_url": "https://docs-demotest.atlassian.net/wiki/spaces/~712020df3181735d0146aa81dde85d902680ce/pages/13139971",
+  "root_page_id": "13139971",
+  "fetched_at": "2026-12-18T05:55:32.876970+00:00",
+  "confluence_pages": [
+    {
+      "confluence_page_id": "13139971",
+      "title": "Задание на разработку ТЗ на АС",
+      "status": "current",
+      "version": 1,
+      "space_key": "~712020df3181735d0146aa81dde85d902680ce",
+      "confluence_url": "https://docs-demotest.atlassian.net/wiki/spaces/~712020df3181735d0146aa81dde85d902680ce/pages/13139971",
+      "depth": 0,
+      "parent_page_id": null
+    },
+    {
+      "confluence_page_id": "1081346",
+      "title": "Интеграция внешних информационных систем с Государственным реестром домашних питомцев (REST API)",
+      "status": "draft",
+      "version": 1,
+      "space_key": "~712020df3181735d0146aa81dde85d902680ce",
+      "confluence_url": "https://docs-demotest.atlassian.net/wiki/spaces/~712020df3181735d0146aa81dde85d902680ce/pages/1081346",
+      "depth": 1,
+      "parent_page_id": "13139971"
+    },
+    {
+      "confluence_page_id": "491521",
+      "title": "Налог на домашних питомцев. Исчисление",
+      "status": "draft",
+      "version": 1,
+      "space_key": "~712020df3181735d0146aa81dde85d902680ce",
+      "confluence_url": "https://docs-demotest.atlassian.net/wiki/spaces/~712020df3181735d0146aa81dde85d902680ce/pages/491521",
+      "depth": 1,
+      "parent_page_id": "13139971"
+    }
+  ],
+  "external": [],
+  "skipped": [],
+  "log": [
+    "OK confluence depth=0 id=13139971 title=Задание на разработку ТЗ на АС",
+    "OK confluence depth=1 id=1081346 title=Интеграция внешних информационных систем с Государственным реестром домашних питомцев (REST API)",
+    "OK confluence depth=1 id=491521 title=Налог на домашних питомцев. Исчисление"
+  ],
+  "errors": []
+}

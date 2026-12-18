@@ -1,0 +1,27 @@
+{
+  "id": "configuration",
+  "title": "Конфигурация",
+  "description": "Основные параметры «Архивариуса» находятся в разделе администрирования. Здесь",
+  "source": "@site/docs/configuration.md",
+  "sourceDirName": ".",
+  "slug": "/configuration",
+  "permalink": "/docs/configuration",
+  "draft": false,
+  "unlisted": false,
+  "tags": [],
+  "version": "current",
+  "frontMatter": {
+    "id": "configuration",
+    "title": "Конфигурация",
+    "sidebar_label": "Конфигурация"
+  },
+  "sidebar": "tutorialSidebar",
+  "previous": {
+    "title": "Установка",
+    "permalink": "/docs/installation"
+  },
+  "next": {
+    "title": "Пользователи",
+    "permalink": "/docs/users"
+  }
+}

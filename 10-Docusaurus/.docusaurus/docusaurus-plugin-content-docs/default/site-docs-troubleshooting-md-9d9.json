@@ -1,0 +1,23 @@
+{
+  "id": "troubleshooting",
+  "title": "Диагностика неполадок",
+  "description": "Если пользователь не видит документ, сначала проверьте его роли и подразделение.",
+  "source": "@site/docs/troubleshooting.md",
+  "sourceDirName": ".",
+  "slug": "/troubleshooting",
+  "permalink": "/docs/troubleshooting",
+  "draft": false,
+  "unlisted": false,
+  "tags": [],
+  "version": "current",
+  "frontMatter": {
+    "id": "troubleshooting",
+    "title": "Диагностика неполадок",
+    "sidebar_label": "Диагностика"
+  },
+  "sidebar": "tutorialSidebar",
+  "previous": {
+    "title": "Аудит",
+    "permalink": "/docs/audit"
+  }
+}

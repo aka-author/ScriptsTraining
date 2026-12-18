@@ -1,0 +1,27 @@
+{
+  "id": "export",
+  "title": "Экспорт данных",
+  "description": "Экспорт помогает передать документы во внешние системы, подготовить архив для",
+  "source": "@site/docs/export.md",
+  "sourceDirName": ".",
+  "slug": "/export",
+  "permalink": "/docs/export",
+  "draft": false,
+  "unlisted": false,
+  "tags": [],
+  "version": "current",
+  "frontMatter": {
+    "id": "export",
+    "title": "Экспорт данных",
+    "sidebar_label": "Экспорт"
+  },
+  "sidebar": "tutorialSidebar",
+  "previous": {
+    "title": "Импорт",
+    "permalink": "/docs/import"
+  },
+  "next": {
+    "title": "Отчеты",
+    "permalink": "/docs/reports"
+  }
+}

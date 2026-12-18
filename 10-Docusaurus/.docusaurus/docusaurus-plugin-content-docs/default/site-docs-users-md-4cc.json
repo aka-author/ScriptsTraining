@@ -1,0 +1,27 @@
+{
+  "id": "users",
+  "title": "Пользователи",
+  "description": "Пользовательская учетная запись связывает сотрудника с его рабочими задачами,",
+  "source": "@site/docs/users.md",
+  "sourceDirName": ".",
+  "slug": "/users",
+  "permalink": "/docs/users",
+  "draft": false,
+  "unlisted": false,
+  "tags": [],
+  "version": "current",
+  "frontMatter": {
+    "id": "users",
+    "title": "Пользователи",
+    "sidebar_label": "Пользователи"
+  },
+  "sidebar": "tutorialSidebar",
+  "previous": {
+    "title": "Конфигурация",
+    "permalink": "/docs/configuration"
+  },
+  "next": {
+    "title": "Роли и права",
+    "permalink": "/docs/roles"
+  }
+}

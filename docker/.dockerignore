@@ -1,0 +1,5 @@
+*
+!samples-2026-12/**
+!samples-2026-12-dev/docker/**
+samples-2026-12/**/__pycache__/**
+samples-2026-12/**/.git/**

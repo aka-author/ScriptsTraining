@@ -1,0 +1,27 @@
+{
+  "id": "audit",
+  "title": "Журнал аудита",
+  "description": "Журнал аудита фиксирует значимые действия пользователей и системных процессов.",
+  "source": "@site/docs/audit.md",
+  "sourceDirName": ".",
+  "slug": "/audit",
+  "permalink": "/docs/audit",
+  "draft": false,
+  "unlisted": false,
+  "tags": [],
+  "version": "current",
+  "frontMatter": {
+    "id": "audit",
+    "title": "Журнал аудита",
+    "sidebar_label": "Аудит"
+  },
+  "sidebar": "tutorialSidebar",
+  "previous": {
+    "title": "Отчеты",
+    "permalink": "/docs/reports"
+  },
+  "next": {
+    "title": "Диагностика",
+    "permalink": "/docs/troubleshooting"
+  }
+}

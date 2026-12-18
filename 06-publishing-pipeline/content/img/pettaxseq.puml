@@ -1,0 +1,54 @@
+@startuml
+
+title Исчисление налога по владельцу
+
+participant "МАПитом" as MAP
+participant "ГРДП" as GRDP
+participant "REGION_RATE" as RATE
+participant "Источник подтверждения льгот" as BENEFIT
+database "Регистр начислений" as REGISTRY
+database "Протокол расчета" as PROTOCOL
+participant "Ручная обработка" as MANUAL
+
+MAP -> GRDP : GET /v1/owners/{inn}/pets?calendarYear={year}
+GRDP --> MAP : Сведения о питомцах\nи интервалах учета
+
+loop Для каждого питомца
+
+    MAP -> MAP : Определить регион R\nи число месяцев учета Mi
+
+    alt Регион не определен
+        MAP -> MANUAL : Передать случай NO_REGION
+
+    else Регион определен
+
+        MAP -> RATE : Получить ставку\nи региональные параметры
+        RATE --> MAP : B(R), MIN(R),\nправило округления,\nрегиональные параметры
+
+        alt Действующая ставка отсутствует
+            MAP -> MAP : Зафиксировать NO_RATE
+
+        else Ставка определена
+
+            MAP -> BENEFIT : Получить подтверждение льготы
+            BENEFIT --> MAP : Результат подтверждения
+
+            alt Льгота подтверждена
+                MAP -> MAP : Определить Kльг
+            else Льгота не подтверждена
+                MAP -> MAP : Принять Kльг = 1
+            end
+
+            MAP -> MAP : Определить Kвид и Kмн
+            MAP -> MAP : Рассчитать Ni
+
+        end
+    end
+end
+
+MAP -> MAP : Рассчитать общую сумму N\nи применить правила региона
+
+MAP -> REGISTRY : Создать запись начисления
+MAP -> PROTOCOL : Сохранить параметры\nи результаты расчета
+
+@enduml

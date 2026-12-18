@@ -1,0 +1,27 @@
+{
+  "id": "import",
+  "title": "Импорт документов",
+  "description": "Импорт используется, когда нужно перенести в «Архивариус» документы из файловой",
+  "source": "@site/docs/import.md",
+  "sourceDirName": ".",
+  "slug": "/import",
+  "permalink": "/docs/import",
+  "draft": false,
+  "unlisted": false,
+  "tags": [],
+  "version": "current",
+  "frontMatter": {
+    "id": "import",
+    "title": "Импорт документов",
+    "sidebar_label": "Импорт"
+  },
+  "sidebar": "tutorialSidebar",
+  "previous": {
+    "title": "Роли и права",
+    "permalink": "/docs/roles"
+  },
+  "next": {
+    "title": "Экспорт",
+    "permalink": "/docs/export"
+  }
+}

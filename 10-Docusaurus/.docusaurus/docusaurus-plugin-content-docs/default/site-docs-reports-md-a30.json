@@ -1,0 +1,27 @@
+{
+  "id": "reports",
+  "title": "Отчеты",
+  "description": "Отчеты показывают состояние документооборота и помогают находить узкие места.",
+  "source": "@site/docs/reports.md",
+  "sourceDirName": ".",
+  "slug": "/reports",
+  "permalink": "/docs/reports",
+  "draft": false,
+  "unlisted": false,
+  "tags": [],
+  "version": "current",
+  "frontMatter": {
+    "id": "reports",
+    "title": "Отчеты",
+    "sidebar_label": "Отчеты"
+  },
+  "sidebar": "tutorialSidebar",
+  "previous": {
+    "title": "Экспорт",
+    "permalink": "/docs/export"
+  },
+  "next": {
+    "title": "Аудит",
+    "permalink": "/docs/audit"
+  }
+}

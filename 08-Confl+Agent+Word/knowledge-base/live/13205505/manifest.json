@@ -1,0 +1,166 @@
+{
+  "root_url": "https://docs-demotest.atlassian.net/wiki/spaces/~712020df3181735d0146aa81dde85d902680ce/pages/13205505",
+  "root_page_id": "13205505",
+  "fetched_at": "2026-12-18T06:28:03.356505+00:00",
+  "confluence_pages": [
+    {
+      "confluence_page_id": "13205505",
+      "title": "Типовые общетехнические требования к АС",
+      "status": "current",
+      "version": 2,
+      "space_key": "~712020df3181735d0146aa81dde85d902680ce",
+      "confluence_url": "https://docs-demotest.atlassian.net/wiki/spaces/~712020df3181735d0146aa81dde85d902680ce/pages/13205505",
+      "depth": 0,
+      "parent_page_id": null
+    },
+    {
+      "confluence_page_id": "14090257",
+      "title": "Типовые требования к персоналу и пользователям",
+      "status": "current",
+      "version": 2,
+      "space_key": "~712020df3181735d0146aa81dde85d902680ce",
+      "confluence_url": "https://docs-demotest.atlassian.net/wiki/spaces/~712020df3181735d0146aa81dde85d902680ce/pages/14090257",
+      "depth": 1,
+      "parent_page_id": "13205505"
+    },
+    {
+      "confluence_page_id": "14155777",
+      "title": "Типовые требования к показателям назначения",
+      "status": "current",
+      "version": 2,
+      "space_key": "~712020df3181735d0146aa81dde85d902680ce",
+      "confluence_url": "https://docs-demotest.atlassian.net/wiki/spaces/~712020df3181735d0146aa81dde85d902680ce/pages/14155777",
+      "depth": 1,
+      "parent_page_id": "13205505"
+    },
+    {
+      "confluence_page_id": "14188545",
+      "title": "Типовые требования к надежности",
+      "status": "current",
+      "version": 2,
+      "space_key": "~712020df3181735d0146aa81dde85d902680ce",
+      "confluence_url": "https://docs-demotest.atlassian.net/wiki/spaces/~712020df3181735d0146aa81dde85d902680ce/pages/14188545",
+      "depth": 1,
+      "parent_page_id": "13205505"
+    },
+    {
+      "confluence_page_id": "14155793",
+      "title": "Типовые требования по безопасности",
+      "status": "current",
+      "version": 2,
+      "space_key": "~712020df3181735d0146aa81dde85d902680ce",
+      "confluence_url": "https://docs-demotest.atlassian.net/wiki/spaces/~712020df3181735d0146aa81dde85d902680ce/pages/14155793",
+      "depth": 1,
+      "parent_page_id": "13205505"
+    },
+    {
+      "confluence_page_id": "14057505",
+      "title": "Типовые требования к эргономике и технической эстетике",
+      "status": "current",
+      "version": 2,
+      "space_key": "~712020df3181735d0146aa81dde85d902680ce",
+      "confluence_url": "https://docs-demotest.atlassian.net/wiki/spaces/~712020df3181735d0146aa81dde85d902680ce/pages/14057505",
+      "depth": 1,
+      "parent_page_id": "13205505"
+    },
+    {
+      "confluence_page_id": "14024721",
+      "title": "Типовые требования к транспортабельности",
+      "status": "current",
+      "version": 2,
+      "space_key": "~712020df3181735d0146aa81dde85d902680ce",
+      "confluence_url": "https://docs-demotest.atlassian.net/wiki/spaces/~712020df3181735d0146aa81dde85d902680ce/pages/14024721",
+      "depth": 1,
+      "parent_page_id": "13205505"
+    },
+    {
+      "confluence_page_id": "14155809",
+      "title": "Типовые требования к эксплуатации и техническому обслуживанию",
+      "status": "current",
+      "version": 2,
+      "space_key": "~712020df3181735d0146aa81dde85d902680ce",
+      "confluence_url": "https://docs-demotest.atlassian.net/wiki/spaces/~712020df3181735d0146aa81dde85d902680ce/pages/14155809",
+      "depth": 1,
+      "parent_page_id": "13205505"
+    },
+    {
+      "confluence_page_id": "14090273",
+      "title": "Типовые требования к защите информации от НСД",
+      "status": "current",
+      "version": 2,
+      "space_key": "~712020df3181735d0146aa81dde85d902680ce",
+      "confluence_url": "https://docs-demotest.atlassian.net/wiki/spaces/~712020df3181735d0146aa81dde85d902680ce/pages/14090273",
+      "depth": 1,
+      "parent_page_id": "13205505"
+    },
+    {
+      "confluence_page_id": "14024737",
+      "title": "Типовые требования к сохранности информации при авариях",
+      "status": "current",
+      "version": 2,
+      "space_key": "~712020df3181735d0146aa81dde85d902680ce",
+      "confluence_url": "https://docs-demotest.atlassian.net/wiki/spaces/~712020df3181735d0146aa81dde85d902680ce/pages/14024737",
+      "depth": 1,
+      "parent_page_id": "13205505"
+    },
+    {
+      "confluence_page_id": "14123025",
+      "title": "Типовые требования к защите от внешних воздействий",
+      "status": "current",
+      "version": 2,
+      "space_key": "~712020df3181735d0146aa81dde85d902680ce",
+      "confluence_url": "https://docs-demotest.atlassian.net/wiki/spaces/~712020df3181735d0146aa81dde85d902680ce/pages/14123025",
+      "depth": 1,
+      "parent_page_id": "13205505"
+    },
+    {
+      "confluence_page_id": "14123041",
+      "title": "Типовые требования к патентной чистоте",
+      "status": "current",
+      "version": 2,
+      "space_key": "~712020df3181735d0146aa81dde85d902680ce",
+      "confluence_url": "https://docs-demotest.atlassian.net/wiki/spaces/~712020df3181735d0146aa81dde85d902680ce/pages/14123041",
+      "depth": 1,
+      "parent_page_id": "13205505"
+    },
+    {
+      "confluence_page_id": "14188562",
+      "title": "Типовые требования к стандартизации и унификации",
+      "status": "current",
+      "version": 2,
+      "space_key": "~712020df3181735d0146aa81dde85d902680ce",
+      "confluence_url": "https://docs-demotest.atlassian.net/wiki/spaces/~712020df3181735d0146aa81dde85d902680ce/pages/14188562",
+      "depth": 1,
+      "parent_page_id": "13205505"
+    },
+    {
+      "confluence_page_id": "14188578",
+      "title": "Типовые дополнительные требования (документирование, диагностика, сопровождаемость)",
+      "status": "current",
+      "version": 2,
+      "space_key": "~712020df3181735d0146aa81dde85d902680ce",
+      "confluence_url": "https://docs-demotest.atlassian.net/wiki/spaces/~712020df3181735d0146aa81dde85d902680ce/pages/14188578",
+      "depth": 1,
+      "parent_page_id": "13205505"
+    }
+  ],
+  "external": [],
+  "skipped": [],
+  "log": [
+    "OK confluence depth=0 id=13205505 title=Типовые общетехнические требования к АС",
+    "OK confluence depth=1 id=14090257 title=Типовые требования к персоналу и пользователям",
+    "OK confluence depth=1 id=14155777 title=Типовые требования к показателям назначения",
+    "OK confluence depth=1 id=14188545 title=Типовые требования к надежности",
+    "OK confluence depth=1 id=14155793 title=Типовые требования по безопасности",
+    "OK confluence depth=1 id=14057505 title=Типовые требования к эргономике и технической эстетике",
+    "OK confluence depth=1 id=14024721 title=Типовые требования к транспортабельности",
+    "OK confluence depth=1 id=14155809 title=Типовые требования к эксплуатации и техническому обслуживанию",
+    "OK confluence depth=1 id=14090273 title=Типовые требования к защите информации от НСД",
+    "OK confluence depth=1 id=14024737 title=Типовые требования к сохранности информации при авариях",
+    "OK confluence depth=1 id=14123025 title=Типовые требования к защите от внешних воздействий",
+    "OK confluence depth=1 id=14123041 title=Типовые требования к патентной чистоте",
+    "OK confluence depth=1 id=14188562 title=Типовые требования к стандартизации и унификации",
+    "OK confluence depth=1 id=14188578 title=Типовые дополнительные требования (документирование, диагностика, сопровождаемость)"
+  ],
+  "errors": []
+}

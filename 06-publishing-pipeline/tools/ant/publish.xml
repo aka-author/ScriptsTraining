@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+Публикация одного документа Markdown в форматах HTML и PDF с помощью Pandoc.
+Логика tools/make/publish.mk.
+Переменную doc_to_publish задает build.xml (обычно tz_complete_path в папке tmp).
+-->
+<project name="publish">
+
+	<!-- Шаблон LaTeX, который задает оформление PDF: обложку и колонтитулы. -->
+	<property name="pdf_template" location="${tools}/tex/pdf-template.tex"/>
+
+	<!-- Проверка: без doc_to_publish сборка не может публиковать документ. -->
+	<target name="check-doc-to-publish">
+		<fail message="задайте doc_to_publish — путь к markdown для публикации" unless="doc_to_publish"/>
+	</target>
+
+	<!--
+	Путь к документу в формате HTML в папке out/html.
+	Имя файла совпадает с именем публикуемого документа, но с расширением .html.
+	-->
+	<target name="publish-html-pre" depends="init,check-doc-to-publish">
+		<basename property="doc.base" file="${doc_to_publish}" suffix=".md"/>
+		<property name="html_out" location="${out_html}/${doc.base}.html"/>
+		<!-- Файл стилей для HTML, который хранится в папке tools. -->
+		<property name="css_path" location="${tools}/css/techdoc.css"/>
+		<!-- Копия файла стилей рядом с документом HTML. -->
+		<property name="html_css" location="${out_html}/css/techdoc.css"/>
+		<uptodate property="publish.html.skip" targetfile="${html_out}">
+			<srcresources>
+				<file file="${doc_to_publish}"/>
+				<file file="${css_path}"/>
+				<fileset dir="${tmp_img}" includes="*.svg" erroronmissingdir="false"/>
+			</srcresources>
+		</uptodate>
+	</target>
+
+	<!--
+	Публикует документ в формате HTML.
+	Перед этим копирует рядом с ним файл стилей techdoc.css и диаграммы из tmp/img.
+	-->
+	<target name="publish-html" depends="publish-html-pre" unless="publish.html.skip">
+		<mkdir dir="${out_html}"/>
+		<copy file="${css_path}" tofile="${html_css}"/>
+		<copy todir="${out_html}/img">
+			<fileset dir="${tmp_img}" includes="*.svg" erroronmissingdir="false"/>
+		</copy>
+		<exec executable="${pandoc}" failonerror="true" dir="${tools}">
+			<env key="PATH" value="${build_path}"/>
+			<arg value="${doc_to_publish}"/>
+			<arg value="-o"/>
+			<arg value="${html_out}"/>
+			<arg value="--standalone"/>
+			<arg value="--css=css/techdoc.css"/>
+			<arg value="--metadata"/>
+			<arg value="title=${doc_title}"/>
+			<arg value="--lua-filter=${tools}/pandoc/req-tables.lua"/>
+		</exec>
+	</target>
+
+	<!--
+	Путь к документу в формате PDF в папке out/pdf.
+	Имя файла совпадает с именем публикуемого документа, но с расширением .pdf.
+	-->
+	<target name="publish-pdf-pre" depends="init,check-doc-to-publish">
+		<basename property="doc.base" file="${doc_to_publish}" suffix=".md"/>
+		<property name="pdf_out" location="${out_pdf}/${doc.base}.pdf"/>
+		<!-- Пути к вложениям: промежуточные файлы в tmp и рисунки в content. -->
+		<property name="pandoc.resource.path" value="${tmp};${content}"/>
+		<pathconvert property="fontpath" targetos="unix">
+			<path location="${tools}/fonts"/>
+		</pathconvert>
+		<uptodate property="publish.pdf.skip" targetfile="${pdf_out}">
+			<srcresources>
+				<file file="${doc_to_publish}"/>
+				<file file="${pdf_template}"/>
+			</srcresources>
+		</uptodate>
+	</target>
+
+	<!--
+	Публикует документ в формате PDF.
+	Pandoc строит PDF через XeLaTeX по шаблону pdf-template.tex и добавляет оглавление.
+	-->
+	<target name="publish-pdf" depends="publish-pdf-pre" unless="publish.pdf.skip">
+		<mkdir dir="${out_pdf}"/>
+		<mkdir dir="${tmp}"/>
+		<exec executable="${pandoc}" failonerror="true" dir="${tools}">
+			<env key="PATH" value="${build_path}"/>
+			<arg value="${doc_to_publish}"/>
+			<arg value="--metadata"/>
+			<arg value="title=${doc_title}"/>
+			<arg value="--resource-path=${pandoc.resource.path}"/>
+			<arg value="--template=${pdf_template}"/>
+			<arg value="--pdf-engine=xelatex"/>
+			<arg value="--pdf-engine-opt=-interaction=nonstopmode"/>
+			<arg value="--pdf-engine-opt=-output-directory=${tmp}"/>
+			<arg value="--toc"/>
+			<arg value="--number-sections"/>
+			<arg value="--shift-heading-level-by=-1"/>
+			<arg value="-V"/>
+			<arg value="lang=ru-RU"/>
+			<arg value="-V"/>
+			<arg value="fontpath=${fontpath}/"/>
+			<arg value="-o"/>
+			<arg value="${pdf_out}"/>
+		</exec>
+	</target>
+
+</project>

@@ -1,0 +1,101 @@
+// Цели GNU Make: 06-publishing-pipeline/tools/make/*.mk (только цели, без исходников).
+// Слева направо. Фиктивные — ellipse; файлы — box; шаблон % — peripheries=2.
+// Ребро: зависимость -> цель.
+
+digraph make_targets {
+	rankdir=LR;
+	graph [fontname="Arial Narrow", fontsize=10, ranksep=0.25];
+	node [fontname="Arial Narrow", fontsize=9, fontcolor=white, style=filled];
+	edge [fontname="Arial Narrow", fontsize=8, color="#666666"];
+
+	subgraph cluster_makefile {
+		label=<<B><FONT FACE="Arial" POINT-SIZE="10">Makefile</FONT></B>>;
+		style=dashed;
+		fillcolor=none;
+		color="#666666";
+
+		node [shape=ellipse, fillcolor="#2a2a2a", color="#2a2a2a"];
+		all [label="all"];
+		compose_documents [label="compose-documents"];
+
+		node [shape=ellipse, fillcolor="#9A7B00", color="#9A7B00"];
+		plantuml_img [label="plantuml_img"];
+
+		node [shape=box, peripheries=2, fillcolor="#003366", color="#003366"];
+		tz_html [label="out/html/%.html"];
+
+		node [shape=box, peripheries=2, fillcolor="#7A0019", color="#7A0019"];
+		tz_pdf [label="out/pdf/%.pdf"];
+	}
+
+	subgraph cluster_tz_mk {
+		label=<<B><FONT FACE="Arial" POINT-SIZE="10">tz.mk</FONT></B>>;
+		style=dashed;
+		fillcolor=none;
+		color="#666666";
+
+		node [shape=box, peripheries=1, fillcolor="#404040", color="#404040"];
+		contract_xml [label="tmp/.../word/document.xml"];
+		phases_md [label="tmp/phases.md"];
+		tz_complete [label="tmp/tz-nalog-d-p.md"];
+	}
+
+	subgraph cluster_abbrevs_mk {
+		label=<<B><FONT FACE="Arial" POINT-SIZE="10">abbrevs.mk</FONT></B>>;
+		style=dashed;
+		fillcolor=none;
+		color="#666666";
+
+		node [shape=box, peripheries=2, fillcolor="#404040", color="#404040"];
+		pat_abbrev_md [label="tmp/%*-abbrevs.md"];
+	}
+
+	subgraph cluster_update_abbrev_table_mk {
+		label=<<B><FONT FACE="Arial" POINT-SIZE="10">update-abbrev-table.mk</FONT></B>>;
+		style=dashed;
+		fillcolor=none;
+		color="#666666";
+
+		node [shape=ellipse, fillcolor="#2a2a2a", color="#2a2a2a"];
+		extract_abbrev_lists [label="extract-abbrev-lists"];
+		merge_abbrev_table [label="merge-abbrev-table"];
+		fill_abbrev_expansions [
+			label="fill-abbrev-expansions",
+			fontcolor="#404040",
+			style=solid,
+			fillcolor=none,
+			color="#2a2a2a",
+			penwidth=3
+		];
+		sync_abbrev_table [label="sync-abbrev-table"];
+
+		node [shape=box, peripheries=2, fillcolor="#404040", color="#404040"];
+		pat_abbrev_txt [label="tmp/%*-abbrevs.txt"];
+	}
+
+	plantuml_img -> all;
+	tz_html -> all;
+	tz_pdf -> all;
+
+	sync_abbrev_table -> tz_html;
+	compose_documents -> tz_html;
+	plantuml_img -> tz_html;
+	tz_complete -> tz_html;
+
+	sync_abbrev_table -> tz_pdf;
+	compose_documents -> tz_pdf;
+	plantuml_img -> tz_pdf;
+	tz_complete -> tz_pdf;
+
+	tz_complete -> compose_documents;
+
+	fill_abbrev_expansions -> sync_abbrev_table;
+	merge_abbrev_table -> fill_abbrev_expansions;
+	extract_abbrev_lists -> merge_abbrev_table;
+	pat_abbrev_txt -> extract_abbrev_lists;
+
+	phases_md -> tz_complete;
+	pat_abbrev_md -> tz_complete;
+
+	contract_xml -> phases_md;
+}

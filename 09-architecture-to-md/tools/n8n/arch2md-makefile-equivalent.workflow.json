@@ -1,0 +1,235 @@
+{
+  "name": "sample-03-arch2md Makefile equivalent",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "4ef6b6d2-5f30-4b7c-b5c5-2f5bb42f80d1",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -1000,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "functionCode": "const { execFileSync } = require('child_process');\nconst script = 'C:\\\\autodocs\\\\samples-2026-06\\\\sample-03-arch2md\\\\tools\\\\n8n\\\\scripts\\\\01-create-directories.ps1';\nconst stdout = execFileSync('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', script], { encoding: 'utf8' });\nreturn [{ json: { step: 'Create directories', stdout } }];"
+      },
+      "id": "dffef027-6437-4e19-b68d-53b225b2705f",
+      "name": "Create directories",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        -780,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "functionCode": "const { execFileSync } = require('child_process');\nconst script = 'C:\\\\autodocs\\\\samples-2026-06\\\\sample-03-arch2md\\\\tools\\\\n8n\\\\scripts\\\\02-diagrams.ps1';\nconst stdout = execFileSync('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', script], { encoding: 'utf8' });\nreturn [{ json: { step: 'PlantUML diagrams', stdout } }];"
+      },
+      "id": "9bf17c2a-63d6-4d62-96c7-d410e1b4f89f",
+      "name": "PlantUML: pictures",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        -540,
+        -150
+      ]
+    },
+    {
+      "parameters": {
+        "functionCode": "const { execFileSync } = require('child_process');\nconst script = 'C:\\\\autodocs\\\\samples-2026-06\\\\sample-03-arch2md\\\\tools\\\\n8n\\\\scripts\\\\03-markdown.ps1';\nconst stdout = execFileSync('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', script], { encoding: 'utf8' });\nreturn [{ json: { step: 'XSLT to Markdown', stdout } }];"
+      },
+      "id": "2d04b2af-b4d4-431a-a623-d95de0cb6ffd",
+      "name": "XSLT: arch to Markdown",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        -540,
+        150
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "chooseBranch",
+        "numberInputs": 2,
+        "chooseBranchMode": "waitForAll",
+        "output": "empty"
+      },
+      "id": "c470c8c0-00aa-4f82-9018-d1b4893c25b1",
+      "name": "Join: pictures + XSLT",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        -280,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "functionCode": "const { execFileSync } = require('child_process');\nconst script = 'C:\\\\autodocs\\\\samples-2026-06\\\\sample-03-arch2md\\\\tools\\\\n8n\\\\scripts\\\\04-pdf.ps1';\nconst stdout = execFileSync('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', script], { encoding: 'utf8' });\nreturn [{ json: { step: 'PDF', stdout } }];"
+      },
+      "id": "e247b399-2641-4278-838c-6c5995aebd6c",
+      "name": "Pandoc: PDF",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        -20,
+        -150
+      ]
+    },
+    {
+      "parameters": {
+        "functionCode": "const { execFileSync } = require('child_process');\nconst script = 'C:\\\\autodocs\\\\samples-2026-06\\\\sample-03-arch2md\\\\tools\\\\n8n\\\\scripts\\\\05-tex.ps1';\nconst stdout = execFileSync('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', script], { encoding: 'utf8' });\nreturn [{ json: { step: 'Final TeX', stdout } }];"
+      },
+      "id": "6ac9c91a-ed1d-4d67-86e1-77d73b1ce4a3",
+      "name": "Pandoc: final TeX",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        -20,
+        150
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "chooseBranch",
+        "numberInputs": 2,
+        "chooseBranchMode": "waitForAll",
+        "output": "empty"
+      },
+      "id": "d48e0ff6-7ef5-4134-96c4-c18a637029ba",
+      "name": "Join: PDF + final TeX",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "functionCode": "const { execFileSync } = require('child_process');\nconst script = 'C:\\\\autodocs\\\\samples-2026-06\\\\sample-03-arch2md\\\\tools\\\\n8n\\\\scripts\\\\06-done.ps1';\nconst stdout = execFileSync('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', script], { encoding: 'utf8' });\nreturn [{ json: { step: 'Done', stdout } }];"
+      },
+      "id": "b440c2be-9c2d-4a51-a979-04473730a6f7",
+      "name": "Done",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        500,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Create directories",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create directories": {
+      "main": [
+        [
+          {
+            "node": "PlantUML: pictures",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "XSLT: arch to Markdown",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PlantUML: pictures": {
+      "main": [
+        [
+          {
+            "node": "Join: pictures + XSLT",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "XSLT: arch to Markdown": {
+      "main": [
+        [
+          {
+            "node": "Join: pictures + XSLT",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Join: pictures + XSLT": {
+      "main": [
+        [
+          {
+            "node": "Pandoc: PDF",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Pandoc: final TeX",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pandoc: PDF": {
+      "main": [
+        [
+          {
+            "node": "Join: PDF + final TeX",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pandoc: final TeX": {
+      "main": [
+        [
+          {
+            "node": "Join: PDF + final TeX",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Join: PDF + final TeX": {
+      "main": [
+        [
+          {
+            "node": "Done",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "tags": [],
+  "triggerCount": 0,
+  "updatedAt": "2026-06-18T00:00:00.000Z",
+  "versionId": "f838ea21-55d6-40ef-9b8a-f0d6dc0f7efd"
+}

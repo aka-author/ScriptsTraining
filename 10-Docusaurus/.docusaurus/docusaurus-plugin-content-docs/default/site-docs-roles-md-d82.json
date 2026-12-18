@@ -1,0 +1,27 @@
+{
+  "id": "roles",
+  "title": "Роли и права",
+  "description": "Роли определяют, какие операции пользователь может выполнять в системе.",
+  "source": "@site/docs/roles.md",
+  "sourceDirName": ".",
+  "slug": "/roles",
+  "permalink": "/docs/roles",
+  "draft": false,
+  "unlisted": false,
+  "tags": [],
+  "version": "current",
+  "frontMatter": {
+    "id": "roles",
+    "title": "Роли и права",
+    "sidebar_label": "Роли и права"
+  },
+  "sidebar": "tutorialSidebar",
+  "previous": {
+    "title": "Пользователи",
+    "permalink": "/docs/users"
+  },
+  "next": {
+    "title": "Импорт",
+    "permalink": "/docs/import"
+  }
+}

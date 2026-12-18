@@ -1,0 +1,203 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+Обновление полной таблицы сокращений.
+Логика tools/make/update-abbrev-table.mk.
+
+Порядок выполнения:
+1. Для каждого документа составляем список используемых сокращений.
+2. Формируем единый список всех сокращений, используемых в проекте.
+3. Добавляем в таблицу сокращений те сокращения, которых в ней еще нет.
+4. Дописываем расшифровки для новых сокращений:
+   - если доступен агент Hermes, то расшифровки составляет он;
+   - если агента нет, то расшифровки составляет ответственный автор.
+
+Если таблица сокращений была пополнена, то сборка останавливается,
+чтобы ответственный автор проверил таблицу и дополнил расшифровки.
+-->
+<project name="update-abbrev-table">
+
+	<!-- Шаблон имен всех списков сокращений в папке tmp (abbrev_list_glob в cfg.mk). -->
+	<property name="abbrev_list_glob" value="${tmp}/*-abbrevs.txt"/>
+
+	<!-- Поставщик OpenAI: читаем ключ из OpenRouter_keys/chatgpt.key. -->
+	<condition property="use.openai.provider">
+		<equals arg1="${LLM_provider}" arg2="openai"/>
+	</condition>
+	<!-- Поставщик OpenRouter: читаем ключ из OpenRouter_keys/router.key. -->
+	<condition property="use.openrouter.provider">
+		<equals arg1="${LLM_provider}" arg2="router"/>
+	</condition>
+
+	<!--
+	Цель создает списки сокращений для всех документов из папки content.
+	Списки сохраняются в файлы tmp/*-abbrevs.txt.
+	-->
+	<target name="extract-abbrev-lists" depends="init">
+		<mkdir dir="${tmp}"/>
+		<apply executable="${python}" dest="${tmp}" parallel="false" failonerror="true">
+			<env key="PATH" value="${build_path}"/>
+			<arg value="${extract_abbrevs_py}"/>
+			<srcfile/>
+			<targetfile/>
+			<fileset dir="${content}" includes="*.md"/>
+			<mapper type="glob" from="*.md" to="*-abbrevs.txt"/>
+		</apply>
+	</target>
+
+	<!--
+	Цель добавляет в таблицу сокращений (abbrevs_table_path)
+	сокращения из всех списков в папке tmp.
+	Скрипт merge-abbrevs-table.py завершается с кодом 0, если новых сокращений нет,
+	и с кодом 2, если он добавил новые сокращения.
+	Код сохраняется в merge.exit.code; при коде 2 задаем свойство abbrev.table.supplemented.
+	-->
+	<target name="merge-abbrev-table" depends="extract-abbrev-lists">
+		<exec executable="${python}" failonerror="false" resultproperty="merge.exit.code">
+			<env key="PATH" value="${build_path}"/>
+			<arg value="${merge_abbrevs_table_py}"/>
+			<arg value="${abbrevs_table_path}"/>
+			<arg value="${abbrev_list_glob}"/>
+		</exec>
+		<condition property="abbrev.table.supplemented">
+			<equals arg1="${merge.exit.code}" arg2="2"/>
+		</condition>
+	</target>
+
+	<!-- Загружаем ключ API OpenAI для команды hermes chat (как openai_api_key в cfg.mk на Windows). -->
+	<target name="load-openai-api-key" depends="init" if="use.openai.provider">
+		<property name="openai_key_file" location="${OpenRouter_keys}/chatgpt.key"/>
+		<exec executable="${python}" outputproperty="openai.api.key" failonerror="false">
+			<arg value="-c"/>
+			<arg value="import pathlib; print(pathlib.Path(r'${openai_key_file}').read_text(encoding='utf-8').strip(), end='')"/>
+		</exec>
+	</target>
+
+	<!-- Загружаем ключ API OpenRouter для команды hermes chat. -->
+	<target name="load-openrouter-api-key" depends="init" if="use.openrouter.provider">
+		<property name="openrouter_key_file" location="${OpenRouter_keys}/router.key"/>
+		<exec executable="${python}" outputproperty="openrouter.api.key" failonerror="false">
+			<arg value="-c"/>
+			<arg value="import pathlib; print(pathlib.Path(r'${openrouter_key_file}').read_text(encoding='utf-8').strip(), end='')"/>
+		</exec>
+	</target>
+
+	<!-- Подключаем ключ API в зависимости от LLM_provider (openai или router). -->
+	<target name="load-llm-api-key" depends="load-openai-api-key,load-openrouter-api-key"/>
+
+	<!--
+	Если таблица пополнена, проверяем, установлен ли Hermes.
+	Команда hermes version; код 0 означает, что Hermes установлен (hermes.check.code).
+	Запуск через cmd /c или sh -c: если hermes нет в PATH, получаем ненулевой код, а не IOException.
+	-->
+	<target name="check-hermes-installed" depends="merge-abbrev-table" if="abbrev.table.supplemented">
+		<exec executable="cmd" failonerror="false" resultproperty="hermes.check.code" osfamily="windows">
+			<arg value="/c"/>
+			<arg value="${hermes} --version"/>
+		</exec>
+		<exec executable="sh" failonerror="false" resultproperty="hermes.check.code" osfamily="unix">
+			<arg value="-c"/>
+			<arg value="${hermes} --version"/>
+		</exec>
+		<condition property="hermes.installed">
+			<equals arg1="${hermes.check.code}" arg2="0"/>
+		</condition>
+		<condition property="fill.hermes.openai">
+			<and>
+				<isset property="hermes.installed"/>
+				<equals arg1="${LLM_provider}" arg2="openai"/>
+			</and>
+		</condition>
+		<condition property="fill.hermes.router">
+			<and>
+				<isset property="hermes.installed"/>
+				<equals arg1="${LLM_provider}" arg2="router"/>
+			</and>
+		</condition>
+	</target>
+
+	<!--
+	Если таблица пополнена и Hermes установлен, запускаем Hermes,
+	чтобы он дописал расшифровки новых сокращений (hermes_fill_command в update-abbrev-table.mk).
+	Аргументы Hermes:
+	  chat — команда Hermes, которая передает агенту задание и запускает его выполнение;
+	  toolsets coding — включаем набор инструментов для работы с файлами;
+	  provider — поставщик модели;
+	  model — имя модели;
+	  accept-hooks — разрешаем хуки без запроса подтверждения;
+	  yolo — разрешаем выполнять команды без запроса подтверждения;
+	  q — задание агенту одним запросом, без диалога.
+	Переменная окружения HERMES_HOME указывает на tmp (как hermes_home в cfg.mk).
+	В окружение процесса передаем только ключ выбранного поставщика;
+	пустая переменная другого поставщика затирает ключ из среды и Hermes просит setup.
+	-->
+	<target name="fill-abbrev-expansions-hermes-openai"
+		depends="check-hermes-installed,load-openai-api-key"
+		if="fill.hermes.openai">
+		<loadfile property="update.abbrev.prompt" srcFile="${update_abbrev_table_prompt}" encoding="UTF-8"/>
+		<exec executable="${hermes}" failonerror="true" dir="${my_root}">
+			<env key="PATH" value="${build_path}"/>
+			<env key="HERMES_HOME" value="${tmp}"/>
+			<env key="OPENAI_API_KEY" value="${openai.api.key}"/>
+			<arg value="chat"/>
+			<arg value="--toolsets"/>
+			<arg value="coding"/>
+			<arg value="--provider"/>
+			<arg value="${hermes_provider}"/>
+			<arg value="--model"/>
+			<arg value="${hermes_model}"/>
+			<arg value="--accept-hooks"/>
+			<arg value="--yolo"/>
+			<arg value="-q"/>
+			<arg value="${update.abbrev.prompt}"/>
+		</exec>
+	</target>
+
+	<target name="fill-abbrev-expansions-hermes-router"
+		depends="check-hermes-installed,load-openrouter-api-key"
+		if="fill.hermes.router">
+		<loadfile property="update.abbrev.prompt" srcFile="${update_abbrev_table_prompt}" encoding="UTF-8"/>
+		<exec executable="${hermes}" failonerror="true" dir="${my_root}">
+			<env key="PATH" value="${build_path}"/>
+			<env key="HERMES_HOME" value="${tmp}"/>
+			<env key="OPENROUTER_API_KEY" value="${openrouter.api.key}"/>
+			<arg value="chat"/>
+			<arg value="--toolsets"/>
+			<arg value="coding"/>
+			<arg value="--provider"/>
+			<arg value="${hermes_provider}"/>
+			<arg value="--model"/>
+			<arg value="${hermes_model}"/>
+			<arg value="--accept-hooks"/>
+			<arg value="--yolo"/>
+			<arg value="-q"/>
+			<arg value="${update.abbrev.prompt}"/>
+		</exec>
+	</target>
+
+	<!--
+	Цель дописывает расшифровки новых сокращений с помощью агента Hermes.
+	Если таблица не пополнена или Hermes не установлен, цель ничего не делает.
+	-->
+	<target name="fill-abbrev-expansions"
+		depends="merge-abbrev-table,check-hermes-installed,fill-abbrev-expansions-hermes-openai,fill-abbrev-expansions-hermes-router"/>
+
+	<!-- Текст предупреждения ответственному автору (print_abbrev_table_supplemented_message в Makefile). -->
+	<target name="abbrev-table-supplemented-warning" if="abbrev.table.supplemented">
+		<echo message=""/>
+		<echo message="=========================================================================="/>
+		<echo message="ВНИМАНИЕ! Таблица сокращений была пополнена. Проверьте таблицу сокращений."/>
+		<echo message="После этого запустите сборку документов повторно."/>
+		<echo message="=========================================================================="/>
+		<echo message=""/>
+	</target>
+
+	<!--
+	Цель проверяет, была ли пополнена таблица сокращений.
+	Если таблица была пополнена, то печатаем предупреждение
+	ответственному автору и останавливаем сборку, чтобы он проверил таблицу.
+	-->
+	<target name="sync-abbrev-table" depends="fill-abbrev-expansions,abbrev-table-supplemented-warning">
+		<fail message="Сборка остановлена." if="abbrev.table.supplemented"/>
+	</target>
+
+</project>

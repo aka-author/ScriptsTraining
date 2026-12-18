@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project name="easykyc" default="all" basedir=".">
+
+  <!-- *************************** -->
+  <!-- Настраиваем пути в проекте -->
+  <!-- *************************** -->
+
+  <!-- Получаем корневой каталог проекта -->
+  <property name="root" location=".."/>
+
+  <!-- Путь к исходным файлам проекта -->
+  <property name="src" location="${root}/src"/>
+
+  <!-- Путь к временным файлам проекта -->
+  <property name="tmp" location="${root}/tmp"/>
+  <property name="img" location="${tmp}/img"/>
+
+  <!-- Путь к выходным файлам проекта -->
+  <property name="out" location="${root}/out"/>
+
+  <!-- Путь к PlantUML -->
+  <property name="plantuml.jar" location="C:/PlantUML/bin/plantuml.jar"/>
+
+  <!-- Путь к Saxon -->
+  <property name="saxon.jar" location="C:/Saxon/saxon9.jar"/>
+
+  <!-- Путь к XSLT стилю преобразования ArchiMate в Markdown -->
+  <property name="am.to.md.xsl" location="xsl/am-to-md.xsl"/>
+
+  <!-- Путь к Pandoc и нашему шаблону для PDF -->
+  <property name="pandoc.exe" location="C:/Program Files/Pandoc/pandoc.exe"/>
+  <property name="pdf.template" location="tex/pdf-template.tex"/>
+
+  <!-- Pandoc ищет xelatex и rsvg-convert по имени в PATH -->
+  <property name="path.extra" value="C:/rsvg/bin;C:/tex/MiKTeX/miktex/bin/x64"/>
+
+  <property name="arch" location="${src}/arch/EasyKYC.archimate"/>
+  <property name="md" location="${tmp}/archdesc.md"/>
+  <property name="pdf" location="${out}/archdesc.pdf"/>
+  <property name="tex" location="${tmp}/input.tex"/>
+
+  <path id="saxon.classpath">
+    <pathelement location="${saxon.jar}"/>
+  </path>
+
+  <target name="init">
+    <!-- ***************************** -->
+    <!-- Создаем необходимые каталоги -->
+    <!-- ***************************** -->
+    <mkdir dir="${out}"/>
+    <mkdir dir="${img}"/>
+  </target>
+
+  <!-- ******************************** -->
+  <!-- Формируем выходной PDF-документ -->
+  <!-- ******************************** -->
+
+  <target name="diagrams" depends="init">
+    <!-- Преобразуем диаграммы из PlantUML в SVG -->
+    <echo message="Преобразуем диаграммы из PlantUML в SVG"/>
+    <apply executable="java" parallel="true" failonerror="true">
+      <arg value="-XX:-UsePerfData"/>
+      <arg value="-jar"/>
+      <arg path="${plantuml.jar}"/>
+      <arg value="-charset"/>
+      <arg value="UTF-8"/>
+      <arg value="-tsvg"/>
+      <arg value="-o"/>
+      <arg path="${img}"/>
+      <fileset dir="${src}/processes" includes="*.wsd"/>
+    </apply>
+  </target>
+
+  <target name="md" depends="init">
+    <!-- Преобразуем архитектуру из ArchiMate в Markdown -->
+    <echo message="Преобразуем архитектуру из ArchiMate в Markdown"/>
+    <xslt in="${arch}" style="${am.to.md.xsl}" out="${md}">
+      <classpath refid="saxon.classpath"/>
+      <factory name="net.sf.saxon.TransformerFactoryImpl"/>
+    </xslt>
+  </target>
+
+  <target name="pdf" depends="diagrams,md">
+    <!-- Преобразуем Markdown в PDF -->
+    <echo message="Преобразуем Markdown в PDF"/>
+    <exec executable="${pandoc.exe}" failonerror="true">
+      <env key="PATH" path="${path.extra};${env.PATH}"/>
+      <arg value="${md}"/>
+      <arg value="--resource-path=${img}"/>
+      <arg value="--template=${pdf.template}"/>
+      <arg value="--pdf-engine=xelatex"/>
+      <arg value="--pdf-engine-opt=-interaction=nonstopmode"/>
+      <arg value="--pdf-engine-opt=-quiet"/>
+      <arg value="--pdf-engine-opt=-output-directory=${tmp}"/>
+      <arg value="--toc"/>
+      <arg value="--number-sections"/>
+      <arg value="--shift-heading-level-by=-1"/>
+      <arg value="-V"/>
+      <arg value="lang=ru-RU"/>
+      <arg value="-V"/>
+      <arg value="mainfont=Times New Roman"/>
+      <arg value="-o"/>
+      <arg value="${pdf}"/>
+    </exec>
+  </target>
+
+  <target name="tex" depends="diagrams,md">
+    <!-- Преобразуем Markdown в LaTeX (в учебных целях) -->
+    <echo message="Преобразуем Markdown в LaTeX (в учебных целях)"/>
+    <exec executable="${pandoc.exe}" failonerror="true">
+      <env key="PATH" path="${path.extra};${env.PATH}"/>
+      <arg value="${md}"/>
+      <arg value="--resource-path=${img}"/>
+      <arg value="--template=${pdf.template}"/>
+      <arg value="-t"/>
+      <arg value="latex"/>
+      <arg value="--toc"/>
+      <arg value="--number-sections"/>
+      <arg value="--shift-heading-level-by=-1"/>
+      <arg value="-V"/>
+      <arg value="lang=ru-RU"/>
+      <arg value="-V"/>
+      <arg value="mainfont=Times New Roman"/>
+      <arg value="-o"/>
+      <arg value="${tex}"/>
+    </exec>
+  </target>
+
+  <target name="all" depends="pdf,tex">
+    <echo message="Готово!"/>
+  </target>
+
+</project>
